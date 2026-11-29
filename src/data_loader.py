@@ -30,22 +30,71 @@ METADATA_COLS: List[str] = [
 ]
 
 TASK1_LEAKAGE_COLS: List[str] = [*SUBRATING_COLS, "overall_rating"]
+TASK1_ALLOWED_COLS: frozenset[str] = frozenset(
+    [*METADATA_COLS, "review_title", "review_text", "full_text", "aircraft_filled", "route_filled"]
+)
+
+TARGET_COL = "recommended"
+REPAIRED_RATING_COL = "overall_rating_repaired"
+
+
+def is_task1_forbidden(col: str) -> bool:
+    """True for the target, any post-hoc rating, or a column derived from one.
+
+    Derived columns are matched by prefix so that e.g. ``seat_comfort_missing`` or
+    ``overall_rating_repaired`` cannot slip into a Task 1 feature list either.
+    """
+    name = str(col)
+    return any(name == base or name.startswith(base + "_") for base in (*TASK1_LEAKAGE_COLS, TARGET_COL))
 
 
 def assert_no_task1_leakage(feature_cols: Iterable[str]) -> None:
-    """Raise ValueError if any Task 1 feature list includes target or post-hoc rating columns."""
-    forbidden = set(TASK1_LEAKAGE_COLS) | {"recommended"}
-    leaked = sorted(forbidden.intersection(feature_cols))
+    """Raise ValueError if any Task 1 feature list includes forbidden or unapproved columns."""
+    if isinstance(feature_cols, str):
+        feature_cols = [feature_cols]
+    cols = [str(c) for c in feature_cols]
+    leaked = sorted({c for c in cols if is_task1_forbidden(c)})
     if leaked:
         raise ValueError(f"Task 1 anti-leakage violation! Forbidden columns present: {leaked}")
+    unapproved = sorted({c for c in cols if c not in TASK1_ALLOWED_COLS})
+    if unapproved:
+        raise ValueError(f"Task 1 anti-leakage violation! Unapproved feature columns: {unapproved}")
 
 
 def select_task1_dataframe(df: pd.DataFrame, include_target: bool = False) -> pd.DataFrame:
     """Return a copy of df with all post-hoc rating columns removed for zero-leakage Task 1 modeling."""
-    drop_cols = list(TASK1_LEAKAGE_COLS)
-    if not include_target:
-        drop_cols.append("recommended")
-    return df.drop(columns=[c for c in drop_cols if c in df.columns]).copy()
+    drop_cols = [c for c in df.columns if is_task1_forbidden(c) and not (include_target and c == TARGET_COL)]
+    return df.drop(columns=drop_cols).copy()
+
+
+def task1_inputs(df: pd.DataFrame, feature_cols: Iterable[str]) -> pd.DataFrame:
+    """The only route from a raw frame to Task 1 model inputs.
+
+    Checks the requested columns, physically drops every forbidden column, then returns
+    just the requested ones. Models never touch the unfiltered frame for features.
+    """
+    cols = list(feature_cols)
+    assert_no_task1_leakage(cols)
+    return select_task1_dataframe(df)[cols]
+
+
+def add_repaired_overall_rating(df: pd.DataFrame) -> pd.DataFrame:
+    """Add ``overall_rating_repaired``, undoing the scrape's truncation of 10 to 1.
+
+    The Kaggle file has no ``Overall_Rating == 10``; thousands of rows rated "1" are
+    marked recommended and carry near-maximal sub-ratings. Rows with rating 1 *and*
+    ``recommended == 1`` are set to 10. The raw column is left untouched.
+
+    The rule reads the recommendation label, so the repaired column is only ever a
+    regression/diagnostic target. It is on the Task 1 forbidden list by prefix.
+    """
+    out = df.copy()
+    out[REPAIRED_RATING_COL] = out["overall_rating"]
+    if not (out["overall_rating"] == 10).any():
+        truncated = (out["overall_rating"] == 1) & (out[TARGET_COL] == 1)
+        out.loc[truncated, REPAIRED_RATING_COL] = 10.0
+    return out
+
 
 COLUMN_ALIASES: Dict[str, List[str]] = {
     "airline": ["airline", "airline_name", "airline name"],
@@ -230,6 +279,15 @@ def load_airline_reviews_dataset(
 
     if deduplicate:
         df = df.drop_duplicates(subset=["airline", "full_text"]).reset_index(drop=True)
+        norm_body = (
+            df["review_text"]
+            .fillna("")
+            .astype(str)
+            .str.lower()
+            .str.replace(r"\W+", " ", regex=True)
+            .str.strip()
+        )
+        df = df.loc[~norm_body.duplicated()].reset_index(drop=True)
 
     return df
 

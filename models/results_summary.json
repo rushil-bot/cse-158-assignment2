@@ -1,0 +1,5290 @@
+{
+  "rating_repair_evidence": {
+    "stored1_yes": 2264,
+    "with_3plus_subratings": 2046,
+    "share_mean_ge_4": 0.937439,
+    "n_mean_le_2": 15,
+    "share_mean_le_2": 0.007331
+  },
+  "rating_repair": {
+    "rows_set_to_10": 2264,
+    "mean_stored": 3.144017,
+    "mean_repaired": 4.057903,
+    "stored_1_rows": 11583,
+    "stored_2_share_recommended": 0.013949,
+    "stored_9_share_recommended": 0.994907
+  },
+  "data": {
+    "raw_rows": 23171,
+    "rows": 23044,
+    "airlines": 497,
+    "positive_rate": 0.338309,
+    "date_min": "2002-01-06",
+    "date_max": "2023-07-27"
+  },
+  "splits": {
+    "stratified": [
+      {
+        "split": "train",
+        "rows": 14978,
+        "pos_rate": 0.338296,
+        "first_date": "2002-01-06",
+        "last_date": "2023-07-27",
+        "missing_dates": 0,
+        "airlines": 475,
+        "shared_airline_full_text": 0,
+        "shared_airline_body_only": 0,
+        "shared_norm_body": 0
+      },
+      {
+        "split": "val",
+        "rows": 3457,
+        "pos_rate": 0.338444,
+        "first_date": "2002-03-21",
+        "last_date": "2023-07-27",
+        "missing_dates": 0,
+        "airlines": 404,
+        "shared_airline_full_text": 0,
+        "shared_airline_body_only": 0,
+        "shared_norm_body": 0
+      },
+      {
+        "split": "test",
+        "rows": 4609,
+        "pos_rate": 0.338251,
+        "first_date": "2002-10-14",
+        "last_date": "2023-07-27",
+        "missing_dates": 0,
+        "airlines": 413,
+        "shared_airline_full_text": 0,
+        "shared_airline_body_only": 0,
+        "shared_norm_body": 0
+      }
+    ],
+    "temporal": [
+      {
+        "split": "train",
+        "rows": 14978,
+        "pos_rate": 0.387635,
+        "first_date": "2002-01-06",
+        "last_date": "2022-06-29",
+        "missing_dates": 0,
+        "airlines": 446,
+        "shared_airline_full_text": 0,
+        "shared_airline_body_only": 0,
+        "shared_norm_body": 0
+      },
+      {
+        "split": "val",
+        "rows": 3457,
+        "pos_rate": 0.257738,
+        "first_date": "2022-06-29",
+        "last_date": "2023-02-15",
+        "missing_dates": 0,
+        "airlines": 223,
+        "shared_airline_full_text": 0,
+        "shared_airline_body_only": 0,
+        "shared_norm_body": 0
+      },
+      {
+        "split": "test",
+        "rows": 4609,
+        "pos_rate": 0.238447,
+        "first_date": "2023-02-15",
+        "last_date": "2023-07-27",
+        "missing_dates": 0,
+        "airlines": 227,
+        "shared_airline_full_text": 0,
+        "shared_airline_body_only": 0,
+        "shared_norm_body": 0
+      }
+    ]
+  },
+  "subrating_missing_pct": {
+    "seat_comfort": 17.5,
+    "cabin_service": 18.0,
+    "food_beverages": 37.1,
+    "inflight_entertainment": 53.0,
+    "ground_service": 20.3,
+    "wifi_connectivity": 74.3,
+    "value_for_money": 4.2
+  },
+  "temporal_cold_start": {
+    "unseen_airline_reviews": 2793,
+    "unseen_share": 0.605988,
+    "unseen_airlines": 47,
+    "capped_airlines": 151
+  },
+  "tuning_choices": [
+    {
+      "split": "stratified",
+      "model": "TF-IDF + LR",
+      "best val log loss, stopwords kept": 0.204732,
+      "best val log loss, 'english' list removed": 0.21489,
+      "best val log loss, no factors": null,
+      "best val log loss, with factors": null,
+      "best val log loss, base 4 fields": null,
+      "best val log loss, + route and aircraft": null
+    },
+    {
+      "split": "stratified",
+      "model": "Hybrid (Meta+TFIDF+Lex)",
+      "best val log loss, stopwords kept": 0.17193,
+      "best val log loss, 'english' list removed": 0.186098,
+      "best val log loss, no factors": null,
+      "best val log loss, with factors": null,
+      "best val log loss, base 4 fields": null,
+      "best val log loss, + route and aircraft": null
+    },
+    {
+      "split": "stratified",
+      "model": "Airline-Segment LF",
+      "best val log loss, stopwords kept": null,
+      "best val log loss, 'english' list removed": null,
+      "best val log loss, no factors": 0.53259,
+      "best val log loss, with factors": 0.529236,
+      "best val log loss, base 4 fields": null,
+      "best val log loss, + route and aircraft": null
+    },
+    {
+      "split": "temporal",
+      "model": "TF-IDF + LR",
+      "best val log loss, stopwords kept": 0.144596,
+      "best val log loss, 'english' list removed": 0.159237,
+      "best val log loss, no factors": null,
+      "best val log loss, with factors": null,
+      "best val log loss, base 4 fields": null,
+      "best val log loss, + route and aircraft": null
+    },
+    {
+      "split": "temporal",
+      "model": "Hybrid (Meta+TFIDF+Lex)",
+      "best val log loss, stopwords kept": 0.141327,
+      "best val log loss, 'english' list removed": 0.158141,
+      "best val log loss, no factors": null,
+      "best val log loss, with factors": null,
+      "best val log loss, base 4 fields": null,
+      "best val log loss, + route and aircraft": null
+    },
+    {
+      "split": "temporal",
+      "model": "Airline-Segment LF",
+      "best val log loss, stopwords kept": null,
+      "best val log loss, 'english' list removed": null,
+      "best val log loss, no factors": 0.541808,
+      "best val log loss, with factors": 0.524074,
+      "best val log loss, base 4 fields": null,
+      "best val log loss, + route and aircraft": null
+    },
+    {
+      "split": "stratified",
+      "model": "Hybrid (Meta+TFIDF+Lex)",
+      "best val log loss, stopwords kept": null,
+      "best val log loss, 'english' list removed": null,
+      "best val log loss, no factors": null,
+      "best val log loss, with factors": null,
+      "best val log loss, base 4 fields": 0.17193,
+      "best val log loss, + route and aircraft": 0.182685
+    },
+    {
+      "split": "temporal",
+      "model": "Hybrid (Meta+TFIDF+Lex)",
+      "best val log loss, stopwords kept": null,
+      "best val log loss, 'english' list removed": null,
+      "best val log loss, no factors": null,
+      "best val log loss, with factors": null,
+      "best val log loss, base 4 fields": 0.141327,
+      "best val log loss, + route and aircraft": 0.150794
+    }
+  ],
+  "chosen_hyperparameters": {
+    "stratified": {
+      "Airline Rate": {
+        "smoothing": 5.0
+      },
+      "Metadata Bias (LR)": {
+        "cat_cols": "+route+aircraft",
+        "C": 1.0
+      },
+      "Airline-Segment LF": {
+        "n_factors": 4,
+        "reg": 0.02
+      },
+      "TF-IDF + LR": {
+        "stop_words": null,
+        "min_df": 2,
+        "C": 16.0
+      },
+      "Hybrid (Meta+TFIDF+Lex)": {
+        "cat_cols": "base 4",
+        "stop_words": null,
+        "min_df": 3,
+        "C": 16.0
+      }
+    },
+    "temporal": {
+      "Airline Rate": {
+        "smoothing": 5.0
+      },
+      "Metadata Bias (LR)": {
+        "cat_cols": "+route+aircraft",
+        "C": 1.0
+      },
+      "Airline-Segment LF": {
+        "n_factors": 8,
+        "reg": 0.08
+      },
+      "TF-IDF + LR": {
+        "stop_words": null,
+        "min_df": 2,
+        "C": 16.0
+      },
+      "Hybrid (Meta+TFIDF+Lex)": {
+        "cat_cols": "base 4",
+        "stop_words": null,
+        "min_df": 3,
+        "C": 16.0
+      }
+    }
+  },
+  "task1_validation": {
+    "stratified": [
+      {
+        "model": "Majority",
+        "accuracy": 0.661556,
+        "f1_macro": 0.398155,
+        "roc_auc": 0.5,
+        "pr_auc": 0.338444,
+        "log_loss": 0.639998,
+        "brier": 0.2239,
+        "ece": 0.000148
+      },
+      {
+        "model": "Airline Rate",
+        "accuracy": 0.716806,
+        "f1_macro": 0.643691,
+        "roc_auc": 0.732261,
+        "pr_auc": 0.595047,
+        "log_loss": 0.558671,
+        "brier": 0.189074,
+        "ece": 0.015266
+      },
+      {
+        "model": "Metadata Bias (LR)",
+        "accuracy": 0.772925,
+        "f1_macro": 0.736717,
+        "roc_auc": 0.831024,
+        "pr_auc": 0.70737,
+        "log_loss": 0.473286,
+        "brier": 0.155064,
+        "ece": 0.018278
+      },
+      {
+        "model": "Airline-Segment LF",
+        "accuracy": 0.73532,
+        "f1_macro": 0.685835,
+        "roc_auc": 0.771449,
+        "pr_auc": 0.641598,
+        "log_loss": 0.529236,
+        "brier": 0.177572,
+        "ece": 0.022705
+      },
+      {
+        "model": "TF-IDF + LR",
+        "accuracy": 0.921608,
+        "f1_macro": 0.911231,
+        "roc_auc": 0.970673,
+        "pr_auc": 0.947724,
+        "log_loss": 0.204686,
+        "brier": 0.059262,
+        "ece": 0.014713
+      },
+      {
+        "model": "Hybrid (Meta+TFIDF+Lex)",
+        "accuracy": 0.940121,
+        "f1_macro": 0.932255,
+        "roc_auc": 0.977348,
+        "pr_auc": 0.965108,
+        "log_loss": 0.171925,
+        "brier": 0.047468,
+        "ece": 0.013053
+      }
+    ],
+    "temporal": [
+      {
+        "model": "Majority",
+        "accuracy": 0.742262,
+        "f1_macro": 0.426034,
+        "roc_auc": 0.5,
+        "pr_auc": 0.257738,
+        "log_loss": 0.608281,
+        "brier": 0.208182,
+        "ece": 0.129897
+      },
+      {
+        "model": "Airline Rate",
+        "accuracy": 0.756436,
+        "f1_macro": 0.587842,
+        "roc_auc": 0.6613,
+        "pr_auc": 0.444488,
+        "log_loss": 0.54749,
+        "brier": 0.182279,
+        "ece": 0.078887
+      },
+      {
+        "model": "Metadata Bias (LR)",
+        "accuracy": 0.78247,
+        "f1_macro": 0.696877,
+        "roc_auc": 0.773302,
+        "pr_auc": 0.5845,
+        "log_loss": 0.474712,
+        "brier": 0.153081,
+        "ece": 0.039248
+      },
+      {
+        "model": "Airline-Segment LF",
+        "accuracy": 0.766271,
+        "f1_macro": 0.59476,
+        "roc_auc": 0.68305,
+        "pr_auc": 0.48843,
+        "log_loss": 0.524074,
+        "brier": 0.171864,
+        "ece": 0.047177
+      },
+      {
+        "model": "TF-IDF + LR",
+        "accuracy": 0.945039,
+        "f1_macro": 0.92642,
+        "roc_auc": 0.98112,
+        "pr_auc": 0.959553,
+        "log_loss": 0.144596,
+        "brier": 0.040842,
+        "ece": 0.012937
+      },
+      {
+        "model": "Hybrid (Meta+TFIDF+Lex)",
+        "accuracy": 0.94851,
+        "f1_macro": 0.931439,
+        "roc_auc": 0.980677,
+        "pr_auc": 0.960074,
+        "log_loss": 0.141332,
+        "brier": 0.039149,
+        "ece": 0.008968
+      }
+    ]
+  },
+  "leakage_audit": [
+    {
+      "split": "stratified",
+      "model": "Majority",
+      "columns read": "(none)",
+      "parameters": 1,
+      "max_change_shuffled": 0.0,
+      "max_change_dropped": 0.0
+    },
+    {
+      "split": "stratified",
+      "model": "Airline Rate",
+      "columns read": "airline",
+      "parameters": 476,
+      "max_change_shuffled": 0.0,
+      "max_change_dropped": 0.0
+    },
+    {
+      "split": "stratified",
+      "model": "Metadata Bias (LR)",
+      "columns read": "airline, cabin_type, traveller_type, verified, route, aircraft",
+      "parameters": 10579,
+      "max_change_shuffled": 0.0,
+      "max_change_dropped": 0.0
+    },
+    {
+      "split": "stratified",
+      "model": "Airline-Segment LF",
+      "columns read": "airline, cabin_type, traveller_type",
+      "parameters": 2481,
+      "max_change_shuffled": 0.0,
+      "max_change_dropped": 0.0
+    },
+    {
+      "split": "stratified",
+      "model": "TF-IDF + LR",
+      "columns read": "full_text",
+      "parameters": 50001,
+      "max_change_shuffled": 0.0,
+      "max_change_dropped": 0.0
+    },
+    {
+      "split": "stratified",
+      "model": "Hybrid (Meta+TFIDF+Lex)",
+      "columns read": "airline, cabin_type, traveller_type, verified, full_text",
+      "parameters": 50496,
+      "max_change_shuffled": 0.0,
+      "max_change_dropped": 0.0
+    },
+    {
+      "split": "temporal",
+      "model": "Majority",
+      "columns read": "(none)",
+      "parameters": 1,
+      "max_change_shuffled": 0.0,
+      "max_change_dropped": 0.0
+    },
+    {
+      "split": "temporal",
+      "model": "Airline Rate",
+      "columns read": "airline",
+      "parameters": 447,
+      "max_change_shuffled": 0.0,
+      "max_change_dropped": 0.0
+    },
+    {
+      "split": "temporal",
+      "model": "Metadata Bias (LR)",
+      "columns read": "airline, cabin_type, traveller_type, verified, route, aircraft",
+      "parameters": 9427,
+      "max_change_shuffled": 0.0,
+      "max_change_dropped": 0.0
+    },
+    {
+      "split": "temporal",
+      "model": "Airline-Segment LF",
+      "columns read": "airline, cabin_type, traveller_type",
+      "parameters": 4222,
+      "max_change_shuffled": 0.0,
+      "max_change_dropped": 0.0
+    },
+    {
+      "split": "temporal",
+      "model": "TF-IDF + LR",
+      "columns read": "full_text",
+      "parameters": 50001,
+      "max_change_shuffled": 0.0,
+      "max_change_dropped": 0.0
+    },
+    {
+      "split": "temporal",
+      "model": "Hybrid (Meta+TFIDF+Lex)",
+      "columns read": "airline, cabin_type, traveller_type, verified, full_text",
+      "parameters": 50467,
+      "max_change_shuffled": 0.0,
+      "max_change_dropped": 0.0
+    }
+  ],
+  "task1_test": {
+    "stratified": [
+      {
+        "model": "Majority",
+        "accuracy": 0.661749,
+        "f1_macro": 0.398224,
+        "roc_auc": 0.5,
+        "pr_auc": 0.338251,
+        "log_loss": 0.639869,
+        "brier": 0.223837,
+        "ece": 4.5e-05,
+        "val_threshold": 0.34,
+        "f1_macro_at_val_threshold": 0.398224,
+        "accuracy_at_val_threshold": 0.661749
+      },
+      {
+        "model": "Airline Rate",
+        "accuracy": 0.721632,
+        "f1_macro": 0.65231,
+        "roc_auc": 0.73692,
+        "pr_auc": 0.598495,
+        "log_loss": 0.55794,
+        "brier": 0.187747,
+        "ece": 0.02164,
+        "val_threshold": 0.4,
+        "f1_macro_at_val_threshold": 0.664199,
+        "accuracy_at_val_threshold": 0.697114
+      },
+      {
+        "model": "Metadata Bias (LR)",
+        "accuracy": 0.784335,
+        "f1_macro": 0.751877,
+        "roc_auc": 0.838845,
+        "pr_auc": 0.719981,
+        "log_loss": 0.463947,
+        "brier": 0.150138,
+        "ece": 0.014535,
+        "val_threshold": 0.41,
+        "f1_macro_at_val_threshold": 0.762654,
+        "accuracy_at_val_threshold": 0.784335
+      },
+      {
+        "model": "Airline-Segment LF",
+        "accuracy": 0.745498,
+        "f1_macro": 0.699092,
+        "roc_auc": 0.77963,
+        "pr_auc": 0.649421,
+        "log_loss": 0.524084,
+        "brier": 0.174402,
+        "ece": 0.019655,
+        "val_threshold": 0.46,
+        "f1_macro_at_val_threshold": 0.707079,
+        "accuracy_at_val_threshold": 0.740508
+      },
+      {
+        "model": "TF-IDF + LR",
+        "accuracy": 0.916251,
+        "f1_macro": 0.906015,
+        "roc_auc": 0.964861,
+        "pr_auc": 0.938172,
+        "log_loss": 0.223873,
+        "brier": 0.065609,
+        "ece": 0.013468,
+        "val_threshold": 0.4,
+        "f1_macro_at_val_threshold": 0.903724,
+        "accuracy_at_val_threshold": 0.913213
+      },
+      {
+        "model": "Hybrid (Meta+TFIDF+Lex)",
+        "accuracy": 0.934042,
+        "f1_macro": 0.925886,
+        "roc_auc": 0.97607,
+        "pr_auc": 0.96123,
+        "log_loss": 0.179923,
+        "brier": 0.050646,
+        "ece": 0.009169,
+        "val_threshold": 0.5,
+        "f1_macro_at_val_threshold": 0.925886,
+        "accuracy_at_val_threshold": 0.934042
+      }
+    ],
+    "temporal": [
+      {
+        "model": "Majority",
+        "accuracy": 0.761553,
+        "f1_macro": 0.432319,
+        "roc_auc": 0.5,
+        "pr_auc": 0.238447,
+        "log_loss": 0.59946,
+        "brier": 0.203847,
+        "ece": 0.149189,
+        "val_threshold": 0.39,
+        "f1_macro_at_val_threshold": 0.432319,
+        "accuracy_at_val_threshold": 0.761553
+      },
+      {
+        "model": "Airline Rate",
+        "accuracy": 0.77609,
+        "f1_macro": 0.566443,
+        "roc_auc": 0.601425,
+        "pr_auc": 0.362875,
+        "log_loss": 0.567516,
+        "brier": 0.189879,
+        "ece": 0.138767,
+        "val_threshold": 0.4,
+        "f1_macro_at_val_threshold": 0.610292,
+        "accuracy_at_val_threshold": 0.777609
+      },
+      {
+        "model": "Metadata Bias (LR)",
+        "accuracy": 0.786288,
+        "f1_macro": 0.692012,
+        "roc_auc": 0.763501,
+        "pr_auc": 0.551317,
+        "log_loss": 0.466318,
+        "brier": 0.148646,
+        "ece": 0.060791,
+        "val_threshold": 0.42,
+        "f1_macro_at_val_threshold": 0.705421,
+        "accuracy_at_val_threshold": 0.779996
+      },
+      {
+        "model": "Airline-Segment LF",
+        "accuracy": 0.776958,
+        "f1_macro": 0.573097,
+        "roc_auc": 0.64166,
+        "pr_auc": 0.407425,
+        "log_loss": 0.533026,
+        "brier": 0.174481,
+        "ece": 0.079376,
+        "val_threshold": 0.36,
+        "f1_macro_at_val_threshold": 0.629656,
+        "accuracy_at_val_threshold": 0.758733
+      },
+      {
+        "model": "TF-IDF + LR",
+        "accuracy": 0.94923,
+        "f1_macro": 0.927993,
+        "roc_auc": 0.97394,
+        "pr_auc": 0.949778,
+        "log_loss": 0.150471,
+        "brier": 0.039889,
+        "ece": 0.014162,
+        "val_threshold": 0.36,
+        "f1_macro_at_val_threshold": 0.930891,
+        "accuracy_at_val_threshold": 0.949881
+      },
+      {
+        "model": "Hybrid (Meta+TFIDF+Lex)",
+        "accuracy": 0.952701,
+        "f1_macro": 0.933273,
+        "roc_auc": 0.975532,
+        "pr_auc": 0.950362,
+        "log_loss": 0.147587,
+        "brier": 0.03912,
+        "ece": 0.0108,
+        "val_threshold": 0.4,
+        "f1_macro_at_val_threshold": 0.934346,
+        "accuracy_at_val_threshold": 0.952701
+      }
+    ]
+  },
+  "bootstrap_differences": [
+    {
+      "split": "stratified",
+      "comparison": "Hybrid − TF-IDF + LR",
+      "metric": "roc_auc",
+      "hybrid": 0.97607,
+      "other": 0.964861,
+      "difference": 0.011209,
+      "ci_low": 0.008002,
+      "ci_high": 0.014352
+    },
+    {
+      "split": "stratified",
+      "comparison": "Hybrid − TF-IDF + LR",
+      "metric": "pr_auc",
+      "hybrid": 0.96123,
+      "other": 0.938172,
+      "difference": 0.023059,
+      "ci_low": 0.016527,
+      "ci_high": 0.029287
+    },
+    {
+      "split": "stratified",
+      "comparison": "Hybrid − TF-IDF + LR",
+      "metric": "log_loss",
+      "hybrid": 0.179923,
+      "other": 0.223873,
+      "difference": -0.04395,
+      "ci_low": -0.056031,
+      "ci_high": -0.032371
+    },
+    {
+      "split": "stratified",
+      "comparison": "Hybrid − TF-IDF + LR",
+      "metric": "f1_macro",
+      "hybrid": 0.925886,
+      "other": 0.906015,
+      "difference": 0.01987,
+      "ci_low": 0.013073,
+      "ci_high": 0.027411
+    },
+    {
+      "split": "stratified",
+      "comparison": "Hybrid − Metadata Bias (LR)",
+      "metric": "roc_auc",
+      "hybrid": 0.97607,
+      "other": 0.838845,
+      "difference": 0.137225,
+      "ci_low": 0.12542,
+      "ci_high": 0.14744
+    },
+    {
+      "split": "stratified",
+      "comparison": "Hybrid − Metadata Bias (LR)",
+      "metric": "pr_auc",
+      "hybrid": 0.96123,
+      "other": 0.719981,
+      "difference": 0.24125,
+      "ci_low": 0.217403,
+      "ci_high": 0.262918
+    },
+    {
+      "split": "stratified",
+      "comparison": "Hybrid − Metadata Bias (LR)",
+      "metric": "log_loss",
+      "hybrid": 0.179923,
+      "other": 0.463947,
+      "difference": -0.284024,
+      "ci_low": -0.301623,
+      "ci_high": -0.266064
+    },
+    {
+      "split": "stratified",
+      "comparison": "Hybrid − Metadata Bias (LR)",
+      "metric": "f1_macro",
+      "hybrid": 0.925886,
+      "other": 0.751877,
+      "difference": 0.174009,
+      "ci_low": 0.159994,
+      "ci_high": 0.187694
+    },
+    {
+      "split": "temporal",
+      "comparison": "Hybrid − TF-IDF + LR",
+      "metric": "roc_auc",
+      "hybrid": 0.975532,
+      "other": 0.97394,
+      "difference": 0.001593,
+      "ci_low": -0.000214,
+      "ci_high": 0.003433
+    },
+    {
+      "split": "temporal",
+      "comparison": "Hybrid − TF-IDF + LR",
+      "metric": "pr_auc",
+      "hybrid": 0.950362,
+      "other": 0.949778,
+      "difference": 0.000584,
+      "ci_low": -0.002249,
+      "ci_high": 0.003188
+    },
+    {
+      "split": "temporal",
+      "comparison": "Hybrid − TF-IDF + LR",
+      "metric": "log_loss",
+      "hybrid": 0.147587,
+      "other": 0.150471,
+      "difference": -0.002884,
+      "ci_low": -0.007139,
+      "ci_high": 0.001461
+    },
+    {
+      "split": "temporal",
+      "comparison": "Hybrid − TF-IDF + LR",
+      "metric": "f1_macro",
+      "hybrid": 0.933273,
+      "other": 0.927993,
+      "difference": 0.005279,
+      "ci_low": -0.000289,
+      "ci_high": 0.010397
+    },
+    {
+      "split": "temporal",
+      "comparison": "Hybrid − Metadata Bias (LR)",
+      "metric": "roc_auc",
+      "hybrid": 0.975532,
+      "other": 0.763501,
+      "difference": 0.212031,
+      "ci_low": 0.194664,
+      "ci_high": 0.22907
+    },
+    {
+      "split": "temporal",
+      "comparison": "Hybrid − Metadata Bias (LR)",
+      "metric": "pr_auc",
+      "hybrid": 0.950362,
+      "other": 0.551317,
+      "difference": 0.399045,
+      "ci_low": 0.368162,
+      "ci_high": 0.428855
+    },
+    {
+      "split": "temporal",
+      "comparison": "Hybrid − Metadata Bias (LR)",
+      "metric": "log_loss",
+      "hybrid": 0.147587,
+      "other": 0.466318,
+      "difference": -0.31873,
+      "ci_low": -0.336548,
+      "ci_high": -0.300399
+    },
+    {
+      "split": "temporal",
+      "comparison": "Hybrid − Metadata Bias (LR)",
+      "metric": "f1_macro",
+      "hybrid": 0.933273,
+      "other": 0.692012,
+      "difference": 0.241261,
+      "ci_low": 0.224282,
+      "ci_high": 0.258429
+    }
+  ],
+  "hybrid_ablation": [
+    {
+      "split": "stratified",
+      "variant": "text only",
+      "val_log_loss": 0.204701,
+      "val_roc_auc": 0.970654,
+      "val_f1_macro": 0.90992,
+      "test_log_loss": 0.223895,
+      "test_roc_auc": 0.964852,
+      "test_f1_macro": 0.904783
+    },
+    {
+      "split": "stratified",
+      "variant": "text + lexicon",
+      "val_log_loss": 0.207236,
+      "val_roc_auc": 0.969418,
+      "val_f1_macro": 0.910308,
+      "test_log_loss": 0.225006,
+      "test_roc_auc": 0.964566,
+      "test_f1_macro": 0.904874
+    },
+    {
+      "split": "stratified",
+      "variant": "text + metadata",
+      "val_log_loss": 0.168114,
+      "val_roc_auc": 0.978684,
+      "val_f1_macro": 0.929855,
+      "test_log_loss": 0.177684,
+      "test_roc_auc": 0.976633,
+      "test_f1_macro": 0.927022
+    },
+    {
+      "split": "stratified",
+      "variant": "full hybrid",
+      "val_log_loss": 0.171925,
+      "val_roc_auc": 0.977348,
+      "val_f1_macro": 0.932255,
+      "test_log_loss": 0.179923,
+      "test_roc_auc": 0.97607,
+      "test_f1_macro": 0.925886
+    },
+    {
+      "split": "temporal",
+      "variant": "text only",
+      "val_log_loss": 0.144572,
+      "val_roc_auc": 0.981117,
+      "val_f1_macro": 0.92642,
+      "test_log_loss": 0.15056,
+      "test_roc_auc": 0.973896,
+      "test_f1_macro": 0.927378
+    },
+    {
+      "split": "temporal",
+      "variant": "text + lexicon",
+      "val_log_loss": 0.145131,
+      "val_roc_auc": 0.980799,
+      "val_f1_macro": 0.926119,
+      "test_log_loss": 0.15126,
+      "test_roc_auc": 0.973733,
+      "test_f1_macro": 0.927998
+    },
+    {
+      "split": "temporal",
+      "variant": "text + metadata",
+      "val_log_loss": 0.141008,
+      "val_roc_auc": 0.980867,
+      "val_f1_macro": 0.930722,
+      "test_log_loss": 0.147276,
+      "test_roc_auc": 0.975486,
+      "test_f1_macro": 0.932332
+    },
+    {
+      "split": "temporal",
+      "variant": "full hybrid",
+      "val_log_loss": 0.141332,
+      "val_roc_auc": 0.980677,
+      "val_f1_macro": 0.931439,
+      "test_log_loss": 0.147587,
+      "test_roc_auc": 0.975532,
+      "test_f1_macro": 0.933273
+    }
+  ],
+  "hybrid_gain_from_blank_cabin": {
+    "stratified": {
+      "blank_n": 196,
+      "blank_share_of_test": 0.042525,
+      "share_of_log_loss_gain": 0.792171
+    }
+  },
+  "blank_cabin_by_volume_tier": {
+    "cabin blank": {
+      "mid (10-49)": 144,
+      "popular (>=50)": 37,
+      "sparse (1-9)": 14,
+      "unseen (0)": 1
+    },
+    "cabin filled": {
+      "mid (10-49)": 867,
+      "popular (>=50)": 3349,
+      "sparse (1-9)": 186,
+      "unseen (0)": 11
+    }
+  },
+  "hybrid_gain_by_subset": [
+    {
+      "split": "stratified",
+      "test subset": "all test reviews",
+      "n": 4609,
+      "pos_rate": 0.338251,
+      "model": "TF-IDF + LR",
+      "log_loss": 0.223873,
+      "f1_macro": 0.906015
+    },
+    {
+      "split": "stratified",
+      "test subset": "all test reviews",
+      "n": 4609,
+      "pos_rate": 0.338251,
+      "model": "Hybrid, airline only as metadata",
+      "log_loss": 0.227398,
+      "f1_macro": 0.897868
+    },
+    {
+      "split": "stratified",
+      "test subset": "all test reviews",
+      "n": 4609,
+      "pos_rate": 0.338251,
+      "model": "Hybrid, cabin only as metadata",
+      "log_loss": 0.176261,
+      "f1_macro": 0.928719
+    },
+    {
+      "split": "stratified",
+      "test subset": "all test reviews",
+      "n": 4609,
+      "pos_rate": 0.338251,
+      "model": "Hybrid (all four metadata fields)",
+      "log_loss": 0.179923,
+      "f1_macro": 0.925886
+    },
+    {
+      "split": "stratified",
+      "test subset": "cabin filled in",
+      "n": 4413,
+      "pos_rate": 0.351462,
+      "model": "TF-IDF + LR",
+      "log_loss": 0.190352,
+      "f1_macro": 0.923674
+    },
+    {
+      "split": "stratified",
+      "test subset": "cabin filled in",
+      "n": 4413,
+      "pos_rate": 0.351462,
+      "model": "Hybrid, airline only as metadata",
+      "log_loss": 0.200128,
+      "f1_macro": 0.912569
+    },
+    {
+      "split": "stratified",
+      "test subset": "cabin filled in",
+      "n": 4413,
+      "pos_rate": 0.351462,
+      "model": "Hybrid, cabin only as metadata",
+      "log_loss": 0.174876,
+      "f1_macro": 0.92875
+    },
+    {
+      "split": "stratified",
+      "test subset": "cabin filled in",
+      "n": 4413,
+      "pos_rate": 0.351462,
+      "model": "Hybrid (all four metadata fields)",
+      "log_loss": 0.180812,
+      "f1_macro": 0.925818
+    },
+    {
+      "split": "stratified",
+      "test subset": "cabin blank",
+      "n": 196,
+      "pos_rate": 0.040816,
+      "model": "TF-IDF + LR",
+      "log_loss": 0.97861,
+      "f1_macro": 0.412252
+    },
+    {
+      "split": "stratified",
+      "test subset": "cabin blank",
+      "n": 196,
+      "pos_rate": 0.040816,
+      "model": "Hybrid, airline only as metadata",
+      "log_loss": 0.841387,
+      "f1_macro": 0.442118
+    },
+    {
+      "split": "stratified",
+      "test subset": "cabin blank",
+      "n": 196,
+      "pos_rate": 0.040816,
+      "model": "Hybrid, cabin only as metadata",
+      "log_loss": 0.207447,
+      "f1_macro": 0.601973
+    },
+    {
+      "split": "stratified",
+      "test subset": "cabin blank",
+      "n": 196,
+      "pos_rate": 0.040816,
+      "model": "Hybrid (all four metadata fields)",
+      "log_loss": 0.159912,
+      "f1_macro": 0.672632
+    },
+    {
+      "split": "temporal",
+      "test subset": "all test reviews",
+      "n": 4609,
+      "pos_rate": 0.238447,
+      "model": "TF-IDF + LR",
+      "log_loss": 0.150471,
+      "f1_macro": 0.927993
+    },
+    {
+      "split": "temporal",
+      "test subset": "all test reviews",
+      "n": 4609,
+      "pos_rate": 0.238447,
+      "model": "Hybrid, airline only as metadata",
+      "log_loss": 0.153752,
+      "f1_macro": 0.927467
+    },
+    {
+      "split": "temporal",
+      "test subset": "all test reviews",
+      "n": 4609,
+      "pos_rate": 0.238447,
+      "model": "Hybrid, cabin only as metadata",
+      "log_loss": 0.143836,
+      "f1_macro": 0.932466
+    },
+    {
+      "split": "temporal",
+      "test subset": "all test reviews",
+      "n": 4609,
+      "pos_rate": 0.238447,
+      "model": "Hybrid (all four metadata fields)",
+      "log_loss": 0.147587,
+      "f1_macro": 0.933273
+    },
+    {
+      "split": "temporal",
+      "test subset": "cabin filled in",
+      "n": 4609,
+      "pos_rate": 0.238447,
+      "model": "TF-IDF + LR",
+      "log_loss": 0.150471,
+      "f1_macro": 0.927993
+    },
+    {
+      "split": "temporal",
+      "test subset": "cabin filled in",
+      "n": 4609,
+      "pos_rate": 0.238447,
+      "model": "Hybrid, airline only as metadata",
+      "log_loss": 0.153752,
+      "f1_macro": 0.927467
+    },
+    {
+      "split": "temporal",
+      "test subset": "cabin filled in",
+      "n": 4609,
+      "pos_rate": 0.238447,
+      "model": "Hybrid, cabin only as metadata",
+      "log_loss": 0.143836,
+      "f1_macro": 0.932466
+    },
+    {
+      "split": "temporal",
+      "test subset": "cabin filled in",
+      "n": 4609,
+      "pos_rate": 0.238447,
+      "model": "Hybrid (all four metadata fields)",
+      "log_loss": 0.147587,
+      "f1_macro": 0.933273
+    }
+  ],
+  "bootstrap_cabin_filled": [
+    {
+      "metric": "roc_auc",
+      "hybrid": 0.976645,
+      "tfidf": 0.974516,
+      "difference": 0.002129,
+      "ci_low": 0.000256,
+      "ci_high": 0.004085,
+      "split": "stratified",
+      "subset": "cabin filled in",
+      "n": 4413
+    },
+    {
+      "metric": "pr_auc",
+      "hybrid": 0.962962,
+      "tfidf": 0.960851,
+      "difference": 0.002111,
+      "ci_low": -0.000947,
+      "ci_high": 0.005289,
+      "split": "stratified",
+      "subset": "cabin filled in",
+      "n": 4413
+    },
+    {
+      "metric": "log_loss",
+      "hybrid": 0.180812,
+      "tfidf": 0.190352,
+      "difference": -0.00954,
+      "ci_low": -0.017286,
+      "ci_high": -0.002084,
+      "split": "stratified",
+      "subset": "cabin filled in",
+      "n": 4413
+    },
+    {
+      "metric": "f1_macro",
+      "hybrid": 0.925818,
+      "tfidf": 0.923674,
+      "difference": 0.002144,
+      "ci_low": -0.004236,
+      "ci_high": 0.008121,
+      "split": "stratified",
+      "subset": "cabin filled in",
+      "n": 4413
+    },
+    {
+      "metric": "roc_auc",
+      "hybrid": 0.975532,
+      "tfidf": 0.97394,
+      "difference": 0.001593,
+      "ci_low": -0.000214,
+      "ci_high": 0.003433,
+      "split": "temporal",
+      "subset": "cabin filled in",
+      "n": 4609
+    },
+    {
+      "metric": "pr_auc",
+      "hybrid": 0.950362,
+      "tfidf": 0.949778,
+      "difference": 0.000584,
+      "ci_low": -0.002249,
+      "ci_high": 0.003188,
+      "split": "temporal",
+      "subset": "cabin filled in",
+      "n": 4609
+    },
+    {
+      "metric": "log_loss",
+      "hybrid": 0.147587,
+      "tfidf": 0.150471,
+      "difference": -0.002884,
+      "ci_low": -0.007139,
+      "ci_high": 0.001461,
+      "split": "temporal",
+      "subset": "cabin filled in",
+      "n": 4609
+    },
+    {
+      "metric": "f1_macro",
+      "hybrid": 0.933273,
+      "tfidf": 0.927993,
+      "difference": 0.005279,
+      "ci_low": -0.000289,
+      "ci_high": 0.010397,
+      "split": "temporal",
+      "subset": "cabin filled in",
+      "n": 4609
+    }
+  ],
+  "rating_regression_test": [
+    {
+      "target": "repaired (1–10)",
+      "split": "stratified",
+      "model": "Global Mean Rating",
+      "test_n": 4458,
+      "rmse": 3.42265,
+      "mae": 3.115187,
+      "r2": -6.4e-05,
+      "chosen on validation": {}
+    },
+    {
+      "target": "repaired (1–10)",
+      "split": "stratified",
+      "model": "Airline Mean Rating",
+      "test_n": 4458,
+      "rmse": 3.034649,
+      "mae": 2.533904,
+      "r2": 0.213825,
+      "chosen on validation": {
+        "smoothing": 5.0
+      }
+    },
+    {
+      "target": "repaired (1–10)",
+      "split": "stratified",
+      "model": "Metadata Bias (Ridge)",
+      "test_n": 4458,
+      "rmse": 2.956489,
+      "mae": 2.407175,
+      "r2": 0.2538,
+      "chosen on validation": {
+        "alpha": 3.0
+      }
+    },
+    {
+      "target": "repaired (1–10)",
+      "split": "stratified",
+      "model": "TF-IDF + Ridge",
+      "test_n": 4458,
+      "rmse": 1.60888,
+      "mae": 1.182361,
+      "r2": 0.779022,
+      "chosen on validation": {
+        "stop_words": null,
+        "min_df": 2,
+        "alpha": 1.0
+      }
+    },
+    {
+      "target": "repaired (1–10)",
+      "split": "temporal",
+      "model": "Global Mean Rating",
+      "test_n": 4609,
+      "rmse": 3.456824,
+      "mae": 3.257928,
+      "r2": -0.144153,
+      "chosen on validation": {}
+    },
+    {
+      "target": "repaired (1–10)",
+      "split": "temporal",
+      "model": "Airline Mean Rating",
+      "test_n": 4609,
+      "rmse": 3.310657,
+      "mae": 2.967017,
+      "r2": -0.04944,
+      "chosen on validation": {
+        "smoothing": 2.0
+      }
+    },
+    {
+      "target": "repaired (1–10)",
+      "split": "temporal",
+      "model": "Metadata Bias (Ridge)",
+      "test_n": 4609,
+      "rmse": 3.230738,
+      "mae": 2.840608,
+      "r2": 0.000615,
+      "chosen on validation": {
+        "alpha": 3.0
+      }
+    },
+    {
+      "target": "repaired (1–10)",
+      "split": "temporal",
+      "model": "TF-IDF + Ridge",
+      "test_n": 4609,
+      "rmse": 1.519296,
+      "mae": 1.06511,
+      "r2": 0.778989,
+      "chosen on validation": {
+        "stop_words": null,
+        "min_df": 2,
+        "alpha": 1.0
+      }
+    },
+    {
+      "target": "as stored (10→1)",
+      "split": "stratified",
+      "model": "Global Mean Rating",
+      "test_n": 4458,
+      "rmse": 2.887004,
+      "mae": 2.495213,
+      "r2": -2e-06,
+      "chosen on validation": {}
+    },
+    {
+      "target": "as stored (10→1)",
+      "split": "stratified",
+      "model": "Airline Mean Rating",
+      "test_n": 4458,
+      "rmse": 2.680624,
+      "mae": 2.165486,
+      "r2": 0.13786,
+      "chosen on validation": {
+        "smoothing": 2.0
+      }
+    },
+    {
+      "target": "as stored (10→1)",
+      "split": "stratified",
+      "model": "Metadata Bias (Ridge)",
+      "test_n": 4458,
+      "rmse": 2.626167,
+      "mae": 2.099542,
+      "r2": 0.172533,
+      "chosen on validation": {
+        "alpha": 3.0
+      }
+    },
+    {
+      "target": "as stored (10→1)",
+      "split": "stratified",
+      "model": "TF-IDF + Ridge",
+      "test_n": 4458,
+      "rmse": 2.089966,
+      "mae": 1.522989,
+      "r2": 0.475936,
+      "chosen on validation": {
+        "stop_words": null,
+        "min_df": 5,
+        "alpha": 2.0
+      }
+    },
+    {
+      "target": "as stored (10→1)",
+      "split": "temporal",
+      "model": "Global Mean Rating",
+      "test_n": 4609,
+      "rmse": 2.688276,
+      "mae": 2.460076,
+      "r2": -0.205086,
+      "chosen on validation": {}
+    },
+    {
+      "target": "as stored (10→1)",
+      "split": "temporal",
+      "model": "Airline Mean Rating",
+      "test_n": 4609,
+      "rmse": 2.621919,
+      "mae": 2.291085,
+      "r2": -0.146328,
+      "chosen on validation": {
+        "smoothing": 5.0
+      }
+    },
+    {
+      "target": "as stored (10→1)",
+      "split": "temporal",
+      "model": "Metadata Bias (Ridge)",
+      "test_n": 4609,
+      "rmse": 2.53874,
+      "mae": 2.155436,
+      "r2": -0.074749,
+      "chosen on validation": {
+        "alpha": 10.0
+      }
+    },
+    {
+      "target": "as stored (10→1)",
+      "split": "temporal",
+      "model": "TF-IDF + Ridge",
+      "test_n": 4609,
+      "rmse": 1.875652,
+      "mae": 1.288074,
+      "r2": 0.413356,
+      "chosen on validation": {
+        "stop_words": null,
+        "min_df": 5,
+        "alpha": 2.0
+      }
+    }
+  ],
+  "leaky_reference": [
+    {
+      "split": "stratified",
+      "model": "LEAKY reference: 7 sub-ratings only (not allowed in Task 1)",
+      "roc_auc": 0.983045,
+      "log_loss": 0.151038,
+      "f1_macro": 0.939594
+    },
+    {
+      "split": "stratified",
+      "model": "Task 1 hybrid (text + context)",
+      "roc_auc": 0.97607,
+      "log_loss": 0.179923,
+      "f1_macro": 0.925886
+    },
+    {
+      "split": "temporal",
+      "model": "LEAKY reference: 7 sub-ratings only (not allowed in Task 1)",
+      "roc_auc": 0.985831,
+      "log_loss": 0.120522,
+      "f1_macro": 0.941897
+    },
+    {
+      "split": "temporal",
+      "model": "Task 1 hybrid (text + context)",
+      "roc_auc": 0.975532,
+      "log_loss": 0.147587,
+      "f1_macro": 0.933273
+    }
+  ],
+  "slices_hybrid": [
+    {
+      "split": "stratified",
+      "slice": "cabin_type",
+      "segment": "Business Class",
+      "n_samples": 436,
+      "pos_rate": 0.527523,
+      "roc_auc": 0.961608,
+      "pr_auc": 0.965297,
+      "accuracy": 0.892202,
+      "f1_macro": 0.891332,
+      "log_loss": 0.256397
+    },
+    {
+      "split": "stratified",
+      "slice": "cabin_type",
+      "segment": "Economy Class",
+      "n_samples": 3811,
+      "pos_rate": 0.32826,
+      "roc_auc": 0.977788,
+      "pr_auc": 0.96287,
+      "accuracy": 0.938599,
+      "f1_macro": 0.929743,
+      "log_loss": 0.169353
+    },
+    {
+      "split": "stratified",
+      "slice": "cabin_type",
+      "segment": "First Class",
+      "n_samples": 42,
+      "pos_rate": 0.690476,
+      "roc_auc": 0.97878,
+      "pr_auc": 0.991231,
+      "accuracy": 0.928571,
+      "f1_macro": 0.918129,
+      "log_loss": 0.187286
+    },
+    {
+      "split": "stratified",
+      "slice": "cabin_type",
+      "segment": "Premium Economy",
+      "n_samples": 124,
+      "pos_rate": 0.330645,
+      "roc_auc": 0.954746,
+      "pr_auc": 0.919974,
+      "accuracy": 0.895161,
+      "f1_macro": 0.87926,
+      "log_loss": 0.265033
+    },
+    {
+      "split": "stratified",
+      "slice": "cabin_type",
+      "segment": "Unknown",
+      "n_samples": 196,
+      "pos_rate": 0.040816,
+      "roc_auc": 0.800532,
+      "pr_auc": 0.380191,
+      "accuracy": 0.964286,
+      "f1_macro": 0.672632,
+      "log_loss": 0.159912
+    },
+    {
+      "split": "stratified",
+      "slice": "traveller_type",
+      "segment": "Business",
+      "n_samples": 565,
+      "pos_rate": 0.334513,
+      "roc_auc": 0.975529,
+      "pr_auc": 0.964016,
+      "accuracy": 0.929204,
+      "f1_macro": 0.919177,
+      "log_loss": 0.179539
+    },
+    {
+      "split": "stratified",
+      "slice": "traveller_type",
+      "segment": "Couple Leisure",
+      "n_samples": 1050,
+      "pos_rate": 0.290476,
+      "roc_auc": 0.976653,
+      "pr_auc": 0.95408,
+      "accuracy": 0.934286,
+      "f1_macro": 0.920365,
+      "log_loss": 0.173266
+    },
+    {
+      "split": "stratified",
+      "slice": "traveller_type",
+      "segment": "Family Leisure",
+      "n_samples": 894,
+      "pos_rate": 0.241611,
+      "roc_auc": 0.978122,
+      "pr_auc": 0.953964,
+      "accuracy": 0.946309,
+      "f1_macro": 0.925065,
+      "log_loss": 0.144954
+    },
+    {
+      "split": "stratified",
+      "slice": "traveller_type",
+      "segment": "Solo Leisure",
+      "n_samples": 1386,
+      "pos_rate": 0.373737,
+      "roc_auc": 0.973696,
+      "pr_auc": 0.962514,
+      "accuracy": 0.928571,
+      "f1_macro": 0.922994,
+      "log_loss": 0.195577
+    },
+    {
+      "split": "stratified",
+      "slice": "traveller_type",
+      "segment": "Unknown",
+      "n_samples": 714,
+      "pos_rate": 0.463585,
+      "roc_auc": 0.973938,
+      "pr_auc": 0.968803,
+      "accuracy": 0.932773,
+      "f1_macro": 0.93254,
+      "log_loss": 0.203417
+    },
+    {
+      "split": "stratified",
+      "slice": "verified",
+      "segment": "not_verified",
+      "n_samples": 2114,
+      "pos_rate": 0.367077,
+      "roc_auc": 0.977227,
+      "pr_auc": 0.965342,
+      "accuracy": 0.936613,
+      "f1_macro": 0.931492,
+      "log_loss": 0.179559
+    },
+    {
+      "split": "stratified",
+      "slice": "verified",
+      "segment": "verified",
+      "n_samples": 2495,
+      "pos_rate": 0.313828,
+      "roc_auc": 0.974803,
+      "pr_auc": 0.956818,
+      "accuracy": 0.931864,
+      "f1_macro": 0.920282,
+      "log_loss": 0.180232
+    },
+    {
+      "split": "stratified",
+      "slice": "volume_tier",
+      "segment": "popular (>=50)",
+      "n_samples": 3386,
+      "pos_rate": 0.315416,
+      "roc_auc": 0.974695,
+      "pr_auc": 0.958276,
+      "accuracy": 0.932664,
+      "f1_macro": 0.921231,
+      "log_loss": 0.179375
+    },
+    {
+      "split": "stratified",
+      "slice": "volume_tier",
+      "segment": "mid (10-49)",
+      "n_samples": 1011,
+      "pos_rate": 0.390702,
+      "roc_auc": 0.979915,
+      "pr_auc": 0.971893,
+      "accuracy": 0.941642,
+      "f1_macro": 0.938741,
+      "log_loss": 0.17076
+    },
+    {
+      "split": "stratified",
+      "slice": "volume_tier",
+      "segment": "sparse (1-9)",
+      "n_samples": 200,
+      "pos_rate": 0.44,
+      "roc_auc": 0.967634,
+      "pr_auc": 0.944206,
+      "accuracy": 0.92,
+      "f1_macro": 0.91902,
+      "log_loss": 0.235199
+    },
+    {
+      "split": "temporal",
+      "slice": "cabin_type",
+      "segment": "Business Class",
+      "n_samples": 427,
+      "pos_rate": 0.419204,
+      "roc_auc": 0.962493,
+      "pr_auc": 0.955207,
+      "accuracy": 0.908665,
+      "f1_macro": 0.906566,
+      "log_loss": 0.246674
+    },
+    {
+      "split": "temporal",
+      "slice": "cabin_type",
+      "segment": "Economy Class",
+      "n_samples": 3941,
+      "pos_rate": 0.214666,
+      "roc_auc": 0.975316,
+      "pr_auc": 0.947846,
+      "accuracy": 0.957625,
+      "f1_macro": 0.935093,
+      "log_loss": 0.137333
+    },
+    {
+      "split": "temporal",
+      "slice": "cabin_type",
+      "segment": "First Class",
+      "n_samples": 53,
+      "pos_rate": 0.433962,
+      "roc_auc": 0.973913,
+      "pr_auc": 0.971176,
+      "accuracy": 0.90566,
+      "f1_macro": 0.902178,
+      "log_loss": 0.246547
+    },
+    {
+      "split": "temporal",
+      "slice": "cabin_type",
+      "segment": "Premium Economy",
+      "n_samples": 188,
+      "pos_rate": 0.271277,
+      "roc_auc": 0.986117,
+      "pr_auc": 0.983997,
+      "accuracy": 0.962766,
+      "f1_macro": 0.951373,
+      "log_loss": 0.109604
+    },
+    {
+      "split": "temporal",
+      "slice": "traveller_type",
+      "segment": "Business",
+      "n_samples": 611,
+      "pos_rate": 0.198036,
+      "roc_auc": 0.959133,
+      "pr_auc": 0.910489,
+      "accuracy": 0.93617,
+      "f1_macro": 0.895907,
+      "log_loss": 0.180294
+    },
+    {
+      "split": "temporal",
+      "slice": "traveller_type",
+      "segment": "Couple Leisure",
+      "n_samples": 1201,
+      "pos_rate": 0.233972,
+      "roc_auc": 0.975545,
+      "pr_auc": 0.950601,
+      "accuracy": 0.95254,
+      "f1_macro": 0.932359,
+      "log_loss": 0.145459
+    },
+    {
+      "split": "temporal",
+      "slice": "traveller_type",
+      "segment": "Family Leisure",
+      "n_samples": 1183,
+      "pos_rate": 0.202029,
+      "roc_auc": 0.98251,
+      "pr_auc": 0.954307,
+      "accuracy": 0.966188,
+      "f1_macro": 0.945487,
+      "log_loss": 0.11338
+    },
+    {
+      "split": "temporal",
+      "slice": "traveller_type",
+      "segment": "Solo Leisure",
+      "n_samples": 1614,
+      "pos_rate": 0.283767,
+      "roc_auc": 0.974836,
+      "pr_auc": 0.957038,
+      "accuracy": 0.949195,
+      "f1_macro": 0.936485,
+      "log_loss": 0.161863
+    },
+    {
+      "split": "temporal",
+      "slice": "verified",
+      "segment": "not_verified",
+      "n_samples": 1455,
+      "pos_rate": 0.17457,
+      "roc_auc": 0.974346,
+      "pr_auc": 0.932466,
+      "accuracy": 0.956014,
+      "f1_macro": 0.921978,
+      "log_loss": 0.13127
+    },
+    {
+      "split": "temporal",
+      "slice": "verified",
+      "segment": "verified",
+      "n_samples": 3154,
+      "pos_rate": 0.267914,
+      "roc_auc": 0.975926,
+      "pr_auc": 0.956121,
+      "accuracy": 0.951173,
+      "f1_macro": 0.93625,
+      "log_loss": 0.155115
+    },
+    {
+      "split": "temporal",
+      "slice": "volume_tier",
+      "segment": "popular (>=50)",
+      "n_samples": 673,
+      "pos_rate": 0.372957,
+      "roc_auc": 0.976218,
+      "pr_auc": 0.967941,
+      "accuracy": 0.940565,
+      "f1_macro": 0.935706,
+      "log_loss": 0.182255
+    },
+    {
+      "split": "temporal",
+      "slice": "volume_tier",
+      "segment": "mid (10-49)",
+      "n_samples": 953,
+      "pos_rate": 0.263379,
+      "roc_auc": 0.984075,
+      "pr_auc": 0.96903,
+      "accuracy": 0.964323,
+      "f1_macro": 0.953669,
+      "log_loss": 0.12005
+    },
+    {
+      "split": "temporal",
+      "slice": "volume_tier",
+      "segment": "sparse (1-9)",
+      "n_samples": 190,
+      "pos_rate": 0.310526,
+      "roc_auc": 0.988097,
+      "pr_auc": 0.975589,
+      "accuracy": 0.942105,
+      "f1_macro": 0.930728,
+      "log_loss": 0.141522
+    },
+    {
+      "split": "temporal",
+      "slice": "volume_tier",
+      "segment": "unseen (0)",
+      "n_samples": 2793,
+      "pos_rate": 0.192624,
+      "roc_auc": 0.968739,
+      "pr_auc": 0.927947,
+      "accuracy": 0.952381,
+      "f1_macro": 0.920542,
+      "log_loss": 0.149043
+    }
+  ],
+  "volume_tiers_all_models": [
+    {
+      "split": "stratified",
+      "tier": "popular (>=50)",
+      "n": 3386,
+      "model": "Majority",
+      "roc_auc": 0.5,
+      "log_loss": 0.624549
+    },
+    {
+      "split": "stratified",
+      "tier": "popular (>=50)",
+      "n": 3386,
+      "model": "Airline Rate",
+      "roc_auc": 0.742708,
+      "log_loss": 0.540237
+    },
+    {
+      "split": "stratified",
+      "tier": "popular (>=50)",
+      "n": 3386,
+      "model": "Metadata Bias (LR)",
+      "roc_auc": 0.82794,
+      "log_loss": 0.466232
+    },
+    {
+      "split": "stratified",
+      "tier": "popular (>=50)",
+      "n": 3386,
+      "model": "Airline-Segment LF",
+      "roc_auc": 0.763263,
+      "log_loss": 0.525635
+    },
+    {
+      "split": "stratified",
+      "tier": "popular (>=50)",
+      "n": 3386,
+      "model": "TF-IDF + LR",
+      "roc_auc": 0.971978,
+      "log_loss": 0.190021
+    },
+    {
+      "split": "stratified",
+      "tier": "popular (>=50)",
+      "n": 3386,
+      "model": "Hybrid (Meta+TFIDF+Lex)",
+      "roc_auc": 0.974695,
+      "log_loss": 0.179375
+    },
+    {
+      "split": "stratified",
+      "tier": "mid (10-49)",
+      "n": 1011,
+      "model": "Majority",
+      "roc_auc": 0.5,
+      "log_loss": 0.675058
+    },
+    {
+      "split": "stratified",
+      "tier": "mid (10-49)",
+      "n": 1011,
+      "model": "Airline Rate",
+      "roc_auc": 0.718319,
+      "log_loss": 0.592631
+    },
+    {
+      "split": "stratified",
+      "tier": "mid (10-49)",
+      "n": 1011,
+      "model": "Metadata Bias (LR)",
+      "roc_auc": 0.866032,
+      "log_loss": 0.445737
+    },
+    {
+      "split": "stratified",
+      "tier": "mid (10-49)",
+      "n": 1011,
+      "model": "Airline-Segment LF",
+      "roc_auc": 0.819016,
+      "log_loss": 0.504862
+    },
+    {
+      "split": "stratified",
+      "tier": "mid (10-49)",
+      "n": 1011,
+      "model": "TF-IDF + LR",
+      "roc_auc": 0.936434,
+      "log_loss": 0.324187
+    },
+    {
+      "split": "stratified",
+      "tier": "mid (10-49)",
+      "n": 1011,
+      "model": "Hybrid (Meta+TFIDF+Lex)",
+      "roc_auc": 0.979915,
+      "log_loss": 0.17076
+    },
+    {
+      "split": "stratified",
+      "tier": "sparse (1-9)",
+      "n": 200,
+      "model": "Majority",
+      "roc_auc": 0.5,
+      "log_loss": 0.708132
+    },
+    {
+      "split": "stratified",
+      "tier": "sparse (1-9)",
+      "n": 200,
+      "model": "Airline Rate",
+      "roc_auc": 0.658228,
+      "log_loss": 0.664158
+    },
+    {
+      "split": "stratified",
+      "tier": "sparse (1-9)",
+      "n": 200,
+      "model": "Metadata Bias (LR)",
+      "roc_auc": 0.824422,
+      "log_loss": 0.513814
+    },
+    {
+      "split": "stratified",
+      "tier": "sparse (1-9)",
+      "n": 200,
+      "model": "Airline-Segment LF",
+      "roc_auc": 0.767553,
+      "log_loss": 0.57414
+    },
+    {
+      "split": "stratified",
+      "tier": "sparse (1-9)",
+      "n": 200,
+      "model": "TF-IDF + LR",
+      "roc_auc": 0.94724,
+      "log_loss": 0.289501
+    },
+    {
+      "split": "stratified",
+      "tier": "sparse (1-9)",
+      "n": 200,
+      "model": "Hybrid (Meta+TFIDF+Lex)",
+      "roc_auc": 0.967634,
+      "log_loss": 0.235199
+    },
+    {
+      "split": "temporal",
+      "tier": "popular (>=50)",
+      "n": 673,
+      "model": "Majority",
+      "roc_auc": 0.5,
+      "log_loss": 0.660967
+    },
+    {
+      "split": "temporal",
+      "tier": "popular (>=50)",
+      "n": 673,
+      "model": "Airline Rate",
+      "roc_auc": 0.722168,
+      "log_loss": 0.585294
+    },
+    {
+      "split": "temporal",
+      "tier": "popular (>=50)",
+      "n": 673,
+      "model": "Metadata Bias (LR)",
+      "roc_auc": 0.786196,
+      "log_loss": 0.539321
+    },
+    {
+      "split": "temporal",
+      "tier": "popular (>=50)",
+      "n": 673,
+      "model": "Airline-Segment LF",
+      "roc_auc": 0.724727,
+      "log_loss": 0.585259
+    },
+    {
+      "split": "temporal",
+      "tier": "popular (>=50)",
+      "n": 673,
+      "model": "TF-IDF + LR",
+      "roc_auc": 0.97518,
+      "log_loss": 0.181552
+    },
+    {
+      "split": "temporal",
+      "tier": "popular (>=50)",
+      "n": 673,
+      "model": "Hybrid (Meta+TFIDF+Lex)",
+      "roc_auc": 0.976218,
+      "log_loss": 0.182255
+    },
+    {
+      "split": "temporal",
+      "tier": "mid (10-49)",
+      "n": 953,
+      "model": "Majority",
+      "roc_auc": 0.5,
+      "log_loss": 0.610861
+    },
+    {
+      "split": "temporal",
+      "tier": "mid (10-49)",
+      "n": 953,
+      "model": "Airline Rate",
+      "roc_auc": 0.707977,
+      "log_loss": 0.515941
+    },
+    {
+      "split": "temporal",
+      "tier": "mid (10-49)",
+      "n": 953,
+      "model": "Metadata Bias (LR)",
+      "roc_auc": 0.814622,
+      "log_loss": 0.439526
+    },
+    {
+      "split": "temporal",
+      "tier": "mid (10-49)",
+      "n": 953,
+      "model": "Airline-Segment LF",
+      "roc_auc": 0.723894,
+      "log_loss": 0.509063
+    },
+    {
+      "split": "temporal",
+      "tier": "mid (10-49)",
+      "n": 953,
+      "model": "TF-IDF + LR",
+      "roc_auc": 0.985551,
+      "log_loss": 0.11922
+    },
+    {
+      "split": "temporal",
+      "tier": "mid (10-49)",
+      "n": 953,
+      "model": "Hybrid (Meta+TFIDF+Lex)",
+      "roc_auc": 0.984075,
+      "log_loss": 0.12005
+    },
+    {
+      "split": "temporal",
+      "tier": "sparse (1-9)",
+      "n": 190,
+      "model": "Majority",
+      "roc_auc": 0.5,
+      "log_loss": 0.632419
+    },
+    {
+      "split": "temporal",
+      "tier": "sparse (1-9)",
+      "n": 190,
+      "model": "Airline Rate",
+      "roc_auc": 0.622137,
+      "log_loss": 0.601659
+    },
+    {
+      "split": "temporal",
+      "tier": "sparse (1-9)",
+      "n": 190,
+      "model": "Metadata Bias (LR)",
+      "roc_auc": 0.712705,
+      "log_loss": 0.553637
+    },
+    {
+      "split": "temporal",
+      "tier": "sparse (1-9)",
+      "n": 190,
+      "model": "Airline-Segment LF",
+      "roc_auc": 0.643033,
+      "log_loss": 0.595871
+    },
+    {
+      "split": "temporal",
+      "tier": "sparse (1-9)",
+      "n": 190,
+      "model": "TF-IDF + LR",
+      "roc_auc": 0.98525,
+      "log_loss": 0.149461
+    },
+    {
+      "split": "temporal",
+      "tier": "sparse (1-9)",
+      "n": 190,
+      "model": "Hybrid (Meta+TFIDF+Lex)",
+      "roc_auc": 0.988097,
+      "log_loss": 0.141522
+    },
+    {
+      "split": "temporal",
+      "tier": "unseen (0)",
+      "n": 2793,
+      "model": "Majority",
+      "roc_auc": 0.5,
+      "log_loss": 0.578507
+    },
+    {
+      "split": "temporal",
+      "tier": "unseen (0)",
+      "n": 2793,
+      "model": "Airline Rate",
+      "roc_auc": 0.5,
+      "log_loss": 0.578507
+    },
+    {
+      "split": "temporal",
+      "tier": "unseen (0)",
+      "n": 2793,
+      "model": "Metadata Bias (LR)",
+      "roc_auc": 0.743686,
+      "log_loss": 0.451928
+    },
+    {
+      "split": "temporal",
+      "tier": "unseen (0)",
+      "n": 2793,
+      "model": "Airline-Segment LF",
+      "roc_auc": 0.592955,
+      "log_loss": 0.524341
+    },
+    {
+      "split": "temporal",
+      "tier": "unseen (0)",
+      "n": 2793,
+      "model": "TF-IDF + LR",
+      "roc_auc": 0.965864,
+      "log_loss": 0.153714
+    },
+    {
+      "split": "temporal",
+      "tier": "unseen (0)",
+      "n": 2793,
+      "model": "Hybrid (Meta+TFIDF+Lex)",
+      "roc_auc": 0.968739,
+      "log_loss": 0.149043
+    }
+  ],
+  "recommend_word_check": [
+    {
+      "split": "stratified",
+      "model": "TF-IDF + LR",
+      "condition": "original text, all test reviews",
+      "n": 4609,
+      "roc_auc": 0.964861,
+      "pr_auc": 0.938172,
+      "log_loss": 0.223873,
+      "f1_macro": 0.906015
+    },
+    {
+      "split": "stratified",
+      "model": "TF-IDF + LR",
+      "condition": "'recommend*' removed from train and test",
+      "n": 4609,
+      "roc_auc": 0.964836,
+      "pr_auc": 0.937958,
+      "log_loss": 0.223894,
+      "f1_macro": 0.905757
+    },
+    {
+      "split": "stratified",
+      "model": "TF-IDF + LR",
+      "condition": "original model, reviews that say 'recommend'",
+      "n": 414,
+      "roc_auc": 0.984956,
+      "pr_auc": 0.967738,
+      "log_loss": 0.155877,
+      "f1_macro": 0.934372
+    },
+    {
+      "split": "stratified",
+      "model": "TF-IDF + LR",
+      "condition": "original model, reviews that never say it",
+      "n": 4195,
+      "roc_auc": 0.962626,
+      "pr_auc": 0.935071,
+      "log_loss": 0.230583,
+      "f1_macro": 0.90309
+    },
+    {
+      "split": "stratified",
+      "model": "Hybrid (Meta+TFIDF+Lex)",
+      "condition": "original text, all test reviews",
+      "n": 4609,
+      "roc_auc": 0.97607,
+      "pr_auc": 0.96123,
+      "log_loss": 0.179923,
+      "f1_macro": 0.925886
+    },
+    {
+      "split": "stratified",
+      "model": "Hybrid (Meta+TFIDF+Lex)",
+      "condition": "'recommend*' removed from train and test",
+      "n": 4609,
+      "roc_auc": 0.976011,
+      "pr_auc": 0.96118,
+      "log_loss": 0.180234,
+      "f1_macro": 0.925422
+    },
+    {
+      "split": "stratified",
+      "model": "Hybrid (Meta+TFIDF+Lex)",
+      "condition": "original model, reviews that say 'recommend'",
+      "n": 414,
+      "roc_auc": 0.992775,
+      "pr_auc": 0.983111,
+      "log_loss": 0.102009,
+      "f1_macro": 0.965449
+    },
+    {
+      "split": "stratified",
+      "model": "Hybrid (Meta+TFIDF+Lex)",
+      "condition": "original model, reviews that never say it",
+      "n": 4195,
+      "roc_auc": 0.974023,
+      "pr_auc": 0.958668,
+      "log_loss": 0.187613,
+      "f1_macro": 0.921881
+    },
+    {
+      "split": "temporal",
+      "model": "TF-IDF + LR",
+      "condition": "original text, all test reviews",
+      "n": 4609,
+      "roc_auc": 0.97394,
+      "pr_auc": 0.949778,
+      "log_loss": 0.150471,
+      "f1_macro": 0.927993
+    },
+    {
+      "split": "temporal",
+      "model": "TF-IDF + LR",
+      "condition": "'recommend*' removed from train and test",
+      "n": 4609,
+      "roc_auc": 0.97371,
+      "pr_auc": 0.94943,
+      "log_loss": 0.151076,
+      "f1_macro": 0.928041
+    },
+    {
+      "split": "temporal",
+      "model": "TF-IDF + LR",
+      "condition": "original model, reviews that say 'recommend'",
+      "n": 419,
+      "roc_auc": 0.985764,
+      "pr_auc": 0.977707,
+      "log_loss": 0.115772,
+      "f1_macro": 0.954432
+    },
+    {
+      "split": "temporal",
+      "model": "TF-IDF + LR",
+      "condition": "original model, reviews that never say it",
+      "n": 4190,
+      "roc_auc": 0.972465,
+      "pr_auc": 0.945969,
+      "log_loss": 0.153941,
+      "f1_macro": 0.924938
+    },
+    {
+      "split": "temporal",
+      "model": "Hybrid (Meta+TFIDF+Lex)",
+      "condition": "original text, all test reviews",
+      "n": 4609,
+      "roc_auc": 0.975532,
+      "pr_auc": 0.950362,
+      "log_loss": 0.147587,
+      "f1_macro": 0.933273
+    },
+    {
+      "split": "temporal",
+      "model": "Hybrid (Meta+TFIDF+Lex)",
+      "condition": "'recommend*' removed from train and test",
+      "n": 4609,
+      "roc_auc": 0.975308,
+      "pr_auc": 0.95001,
+      "log_loss": 0.148197,
+      "f1_macro": 0.93266
+    },
+    {
+      "split": "temporal",
+      "model": "Hybrid (Meta+TFIDF+Lex)",
+      "condition": "original model, reviews that say 'recommend'",
+      "n": 419,
+      "roc_auc": 0.986161,
+      "pr_auc": 0.979268,
+      "log_loss": 0.110911,
+      "f1_macro": 0.95153
+    },
+    {
+      "split": "temporal",
+      "model": "Hybrid (Meta+TFIDF+Lex)",
+      "condition": "original model, reviews that never say it",
+      "n": 4190,
+      "roc_auc": 0.974201,
+      "pr_auc": 0.946326,
+      "log_loss": 0.151255,
+      "f1_macro": 0.931153
+    }
+  ],
+  "pre2009_sensitivity": [
+    {
+      "split": "stratified",
+      "hybrid trained on": "all training years",
+      "train_n": 14978,
+      "roc_auc": 0.97607,
+      "log_loss": 0.179923,
+      "f1_macro": 0.925886,
+      "ece": 0.009169
+    },
+    {
+      "split": "stratified",
+      "hybrid trained on": "training rows from 2009 on",
+      "train_n": 14488,
+      "roc_auc": 0.974644,
+      "log_loss": 0.184713,
+      "f1_macro": 0.924033,
+      "ece": 0.009103
+    },
+    {
+      "split": "temporal",
+      "hybrid trained on": "all training years",
+      "train_n": 14978,
+      "roc_auc": 0.975532,
+      "log_loss": 0.147587,
+      "f1_macro": 0.933273,
+      "ece": 0.0108
+    },
+    {
+      "split": "temporal",
+      "hybrid trained on": "training rows from 2009 on",
+      "train_n": 14202,
+      "roc_auc": 0.975524,
+      "log_loss": 0.147759,
+      "f1_macro": 0.93266,
+      "ece": 0.01109
+    }
+  ],
+  "blank_field_check": [
+    {
+      "split": "stratified",
+      "metadata features": "base 4 fields",
+      "C": 1.0,
+      "val_log_loss": 0.529766,
+      "val_roc_auc": 0.769761,
+      "test_log_loss": 0.523508,
+      "test_roc_auc": 0.779965
+    },
+    {
+      "split": "stratified",
+      "metadata features": "base 4 + 'was route/aircraft filled in?'",
+      "C": 1.0,
+      "val_log_loss": 0.47559,
+      "val_roc_auc": 0.829011,
+      "test_log_loss": 0.464443,
+      "test_roc_auc": 0.838411
+    },
+    {
+      "split": "stratified",
+      "metadata features": "base 4 + actual route and aircraft",
+      "C": 1.0,
+      "val_log_loss": 0.473286,
+      "val_roc_auc": 0.831024,
+      "test_log_loss": 0.463947,
+      "test_roc_auc": 0.838845
+    },
+    {
+      "split": "temporal",
+      "metadata features": "base 4 fields",
+      "C": 1.0,
+      "val_log_loss": 0.536563,
+      "val_roc_auc": 0.671491,
+      "test_log_loss": 0.558099,
+      "test_roc_auc": 0.618489
+    },
+    {
+      "split": "temporal",
+      "metadata features": "base 4 + 'was route/aircraft filled in?'",
+      "C": 1.0,
+      "val_log_loss": 0.47369,
+      "val_roc_auc": 0.773419,
+      "test_log_loss": 0.471944,
+      "test_roc_auc": 0.757974
+    },
+    {
+      "split": "temporal",
+      "metadata features": "base 4 + actual route and aircraft",
+      "C": 1.0,
+      "val_log_loss": 0.474712,
+      "val_roc_auc": 0.773302,
+      "test_log_loss": 0.466318,
+      "test_roc_auc": 0.763501
+    }
+  ],
+  "top_ngrams_stratified": {
+    "positive": [
+      {
+        "term": "good",
+        "weight": 11.661276
+      },
+      {
+        "term": "excellent",
+        "weight": 11.551768
+      },
+      {
+        "term": "great",
+        "weight": 11.141004
+      },
+      {
+        "term": "nice",
+        "weight": 9.111829
+      },
+      {
+        "term": "thank",
+        "weight": 8.679467
+      },
+      {
+        "term": "pleasant",
+        "weight": 7.579558
+      },
+      {
+        "term": "on time",
+        "weight": 7.479677
+      },
+      {
+        "term": "thank you",
+        "weight": 7.464416
+      },
+      {
+        "term": "comfortable",
+        "weight": 7.44656
+      },
+      {
+        "term": "amazing",
+        "weight": 6.732852
+      },
+      {
+        "term": "best",
+        "weight": 6.581553
+      },
+      {
+        "term": "easy",
+        "weight": 6.429288
+      },
+      {
+        "term": "reviews",
+        "weight": 6.347888
+      },
+      {
+        "term": "smooth",
+        "weight": 6.30556
+      },
+      {
+        "term": "bit",
+        "weight": 6.208346
+      },
+      {
+        "term": "impressed",
+        "weight": 6.041477
+      },
+      {
+        "term": "overall",
+        "weight": 6.026797
+      },
+      {
+        "term": "helpful",
+        "weight": 5.973718
+      },
+      {
+        "term": "decent",
+        "weight": 5.780658
+      },
+      {
+        "term": "would fly",
+        "weight": 5.57094
+      }
+    ],
+    "negative": [
+      {
+        "term": "not",
+        "weight": -11.663696
+      },
+      {
+        "term": "worst",
+        "weight": -10.485248
+      },
+      {
+        "term": "never",
+        "weight": -8.887695
+      },
+      {
+        "term": "rude",
+        "weight": -8.605692
+      },
+      {
+        "term": "poor",
+        "weight": -8.248494
+      },
+      {
+        "term": "no",
+        "weight": -7.837478
+      },
+      {
+        "term": "avoid",
+        "weight": -7.400987
+      },
+      {
+        "term": "terrible",
+        "weight": -6.679845
+      },
+      {
+        "term": "uncomfortable",
+        "weight": -6.218244
+      },
+      {
+        "term": "the worst",
+        "weight": -6.083266
+      },
+      {
+        "term": "broken",
+        "weight": -5.763553
+      },
+      {
+        "term": "disappointing",
+        "weight": -5.327478
+      },
+      {
+        "term": "dirty",
+        "weight": -5.226427
+      },
+      {
+        "term": "paid",
+        "weight": -5.15608
+      },
+      {
+        "term": "bad",
+        "weight": -4.940344
+      },
+      {
+        "term": "will not",
+        "weight": -4.866539
+      },
+      {
+        "term": "horrible",
+        "weight": -4.860921
+      },
+      {
+        "term": "told",
+        "weight": -4.551649
+      },
+      {
+        "term": "wouldn",
+        "weight": -4.535628
+      },
+      {
+        "term": "were not",
+        "weight": -4.489118
+      }
+    ]
+  },
+  "lexicon_weights": {
+    "stratified": {
+      "log_chars": 1.208993,
+      "log_words": -1.340686,
+      "exclamations": -0.076555,
+      "lex_delay_cancel": -0.508823,
+      "lex_baggage": 0.004115,
+      "lex_seat_legroom": -0.081999,
+      "lex_crew_service": 0.238233,
+      "lex_fees_refund": -0.310498
+    },
+    "temporal": {
+      "log_chars": 1.037937,
+      "log_words": -1.135375,
+      "exclamations": -0.081765,
+      "lex_delay_cancel": -0.429272,
+      "lex_baggage": -0.05969,
+      "lex_seat_legroom": -0.061323,
+      "lex_crew_service": 0.218754,
+      "lex_fees_refund": -0.222722
+    }
+  },
+  "negation_weights": {
+    "stratified": {
+      "not": -11.663696,
+      "no": -7.837478,
+      "never": -8.887695,
+      "recommend": 3.636383,
+      "not recommend": -4.476351,
+      "highly recommend": 1.670041,
+      "would recommend": 4.481593,
+      "not bad": 4.899534,
+      "not good": -3.623512
+    },
+    "temporal": {
+      "not": -11.27853,
+      "no": -7.636791,
+      "never": -10.25941,
+      "recommend": 3.110972,
+      "not recommend": -5.01237,
+      "highly recommend": 1.846332,
+      "would recommend": 4.214717,
+      "not bad": 6.980587,
+      "not good": -4.373459
+    }
+  },
+  "context_weights": {
+    "stratified": {
+      "cabin_type_Unknown": -6.867968,
+      "traveller_type_Business": -0.465715,
+      "traveller_type_Family Leisure": -0.193942,
+      "verified_verified": -0.100286,
+      "traveller_type_Couple Leisure": -0.09314,
+      "verified_not_verified": -0.091273,
+      "traveller_type_Solo Leisure": 0.158808,
+      "traveller_type_Unknown": 0.40243,
+      "cabin_type_Premium Economy": 1.270845,
+      "cabin_type_First Class": 1.622715,
+      "cabin_type_Economy Class": 1.771072,
+      "cabin_type_Business Class": 2.011777
+    },
+    "temporal": {
+      "cabin_type_Unknown": -6.839739,
+      "traveller_type_Business": -0.298041,
+      "traveller_type_Family Leisure": -0.235165,
+      "verified_verified": -0.228774,
+      "traveller_type_Couple Leisure": -0.181121,
+      "verified_not_verified": -0.006928,
+      "traveller_type_Solo Leisure": 0.221395,
+      "traveller_type_Unknown": 0.257228,
+      "cabin_type_Premium Economy": 1.125059,
+      "cabin_type_First Class": 1.60158,
+      "cabin_type_Economy Class": 1.826689,
+      "cabin_type_Business Class": 2.050709
+    }
+  },
+  "subrating_correlation_range": [
+    0.615547,
+    0.813808
+  ],
+  "task2_all_reviews": {
+    "recommended": [
+      {
+        "segment": "All Reviews",
+        "n_samples": 23044,
+        "feature": "seat_comfort",
+        "coef": 0.584375,
+        "ci_low": 0.488267,
+        "ci_high": 0.68281
+      },
+      {
+        "segment": "All Reviews",
+        "n_samples": 23044,
+        "feature": "cabin_service",
+        "coef": 0.809535,
+        "ci_low": 0.697593,
+        "ci_high": 0.929653
+      },
+      {
+        "segment": "All Reviews",
+        "n_samples": 23044,
+        "feature": "food_beverages",
+        "coef": 0.400043,
+        "ci_low": 0.308153,
+        "ci_high": 0.539941
+      },
+      {
+        "segment": "All Reviews",
+        "n_samples": 23044,
+        "feature": "inflight_entertainment",
+        "coef": 0.015024,
+        "ci_low": -0.062519,
+        "ci_high": 0.106932
+      },
+      {
+        "segment": "All Reviews",
+        "n_samples": 23044,
+        "feature": "ground_service",
+        "coef": 1.07015,
+        "ci_low": 0.966436,
+        "ci_high": 1.170187
+      },
+      {
+        "segment": "All Reviews",
+        "n_samples": 23044,
+        "feature": "wifi_connectivity",
+        "coef": 0.040114,
+        "ci_low": -0.058514,
+        "ci_high": 0.162413
+      },
+      {
+        "segment": "All Reviews",
+        "n_samples": 23044,
+        "feature": "value_for_money",
+        "coef": 2.389042,
+        "ci_low": 2.30049,
+        "ci_high": 2.502293
+      },
+      {
+        "segment": "All Reviews",
+        "n_samples": 23044,
+        "feature": "seat_comfort_missing",
+        "coef": 0.153493,
+        "ci_low": -0.084532,
+        "ci_high": 0.514346
+      },
+      {
+        "segment": "All Reviews",
+        "n_samples": 23044,
+        "feature": "cabin_service_missing",
+        "coef": 0.04259,
+        "ci_low": -0.328574,
+        "ci_high": 0.281643
+      },
+      {
+        "segment": "All Reviews",
+        "n_samples": 23044,
+        "feature": "food_beverages_missing",
+        "coef": -0.015826,
+        "ci_low": -0.116265,
+        "ci_high": 0.09837
+      },
+      {
+        "segment": "All Reviews",
+        "n_samples": 23044,
+        "feature": "inflight_entertainment_missing",
+        "coef": 0.126097,
+        "ci_low": 0.031728,
+        "ci_high": 0.208172
+      },
+      {
+        "segment": "All Reviews",
+        "n_samples": 23044,
+        "feature": "ground_service_missing",
+        "coef": 0.739859,
+        "ci_low": 0.648102,
+        "ci_high": 0.815315
+      },
+      {
+        "segment": "All Reviews",
+        "n_samples": 23044,
+        "feature": "wifi_connectivity_missing",
+        "coef": 0.208781,
+        "ci_low": 0.081784,
+        "ci_high": 0.333278
+      },
+      {
+        "segment": "All Reviews",
+        "n_samples": 23044,
+        "feature": "value_for_money_missing",
+        "coef": -0.245117,
+        "ci_low": -0.304207,
+        "ci_high": -0.193989
+      }
+    ],
+    "rating": [
+      {
+        "segment": "All Reviews",
+        "n_samples": 22296,
+        "feature": "seat_comfort",
+        "coef": 0.211576,
+        "ci_low": 0.178867,
+        "ci_high": 0.24901
+      },
+      {
+        "segment": "All Reviews",
+        "n_samples": 22296,
+        "feature": "cabin_service",
+        "coef": 0.309749,
+        "ci_low": 0.278488,
+        "ci_high": 0.347257
+      },
+      {
+        "segment": "All Reviews",
+        "n_samples": 22296,
+        "feature": "food_beverages",
+        "coef": 0.247402,
+        "ci_low": 0.221134,
+        "ci_high": 0.282097
+      },
+      {
+        "segment": "All Reviews",
+        "n_samples": 22296,
+        "feature": "inflight_entertainment",
+        "coef": 0.040001,
+        "ci_low": 0.014565,
+        "ci_high": 0.065093
+      },
+      {
+        "segment": "All Reviews",
+        "n_samples": 22296,
+        "feature": "ground_service",
+        "coef": 0.693754,
+        "ci_low": 0.653551,
+        "ci_high": 0.733179
+      },
+      {
+        "segment": "All Reviews",
+        "n_samples": 22296,
+        "feature": "wifi_connectivity",
+        "coef": -0.016708,
+        "ci_low": -0.038254,
+        "ci_high": 0.003362
+      },
+      {
+        "segment": "All Reviews",
+        "n_samples": 22296,
+        "feature": "value_for_money",
+        "coef": 1.984748,
+        "ci_low": 1.943889,
+        "ci_high": 2.027287
+      },
+      {
+        "segment": "All Reviews",
+        "n_samples": 22296,
+        "feature": "seat_comfort_missing",
+        "coef": -0.02092,
+        "ci_low": -0.080645,
+        "ci_high": 0.042482
+      },
+      {
+        "segment": "All Reviews",
+        "n_samples": 22296,
+        "feature": "cabin_service_missing",
+        "coef": -0.100445,
+        "ci_low": -0.160246,
+        "ci_high": -0.046053
+      },
+      {
+        "segment": "All Reviews",
+        "n_samples": 22296,
+        "feature": "food_beverages_missing",
+        "coef": -0.036648,
+        "ci_low": -0.061614,
+        "ci_high": -0.009761
+      },
+      {
+        "segment": "All Reviews",
+        "n_samples": 22296,
+        "feature": "inflight_entertainment_missing",
+        "coef": 0.078228,
+        "ci_low": 0.047322,
+        "ci_high": 0.107328
+      },
+      {
+        "segment": "All Reviews",
+        "n_samples": 22296,
+        "feature": "ground_service_missing",
+        "coef": 0.528415,
+        "ci_low": 0.495897,
+        "ci_high": 0.560787
+      },
+      {
+        "segment": "All Reviews",
+        "n_samples": 22296,
+        "feature": "wifi_connectivity_missing",
+        "coef": -0.054599,
+        "ci_low": -0.08047,
+        "ci_high": -0.024522
+      },
+      {
+        "segment": "All Reviews",
+        "n_samples": 22296,
+        "feature": "value_for_money_missing",
+        "coef": 0.014642,
+        "ci_low": -0.013719,
+        "ci_high": 0.044131
+      }
+    ]
+  },
+  "task2_contribution_recommended": [
+    {
+      "subrating": "value_for_money",
+      "test_coverage": 0.953569,
+      "auc_alone": 0.968511,
+      "loss_increase_if_dropped": 0.095273
+    },
+    {
+      "subrating": "ground_service",
+      "test_coverage": 0.796485,
+      "auc_alone": 0.945062,
+      "loss_increase_if_dropped": 0.015634
+    },
+    {
+      "subrating": "seat_comfort",
+      "test_coverage": 0.818182,
+      "auc_alone": 0.91594,
+      "loss_increase_if_dropped": 0.003174
+    },
+    {
+      "subrating": "cabin_service",
+      "test_coverage": 0.813626,
+      "auc_alone": 0.917716,
+      "loss_increase_if_dropped": 0.00278
+    },
+    {
+      "subrating": "food_beverages",
+      "test_coverage": 0.620308,
+      "auc_alone": 0.910686,
+      "loss_increase_if_dropped": 0.001874
+    },
+    {
+      "subrating": "wifi_connectivity",
+      "test_coverage": 0.259058,
+      "auc_alone": 0.844567,
+      "loss_increase_if_dropped": 0.000431
+    },
+    {
+      "subrating": "inflight_entertainment",
+      "test_coverage": 0.444348,
+      "auc_alone": 0.840034,
+      "loss_increase_if_dropped": -0.000105
+    }
+  ],
+  "task2_heldout_recommended": {
+    "accuracy": 0.945975,
+    "f1_macro": 0.939594,
+    "roc_auc": 0.983045,
+    "pr_auc": 0.969999,
+    "log_loss": 0.151038,
+    "brier": 0.041871,
+    "ece": 0.008184
+  },
+  "task2_contribution_rating": [
+    {
+      "subrating": "value_for_money",
+      "test_coverage": 0.972409,
+      "pearson_r_alone": 0.892275,
+      "loss_increase_if_dropped": 0.400364
+    },
+    {
+      "subrating": "ground_service",
+      "test_coverage": 0.823463,
+      "pearson_r_alone": 0.86046,
+      "loss_increase_if_dropped": 0.072014
+    },
+    {
+      "subrating": "cabin_service",
+      "test_coverage": 0.83266,
+      "pearson_r_alone": 0.784456,
+      "loss_increase_if_dropped": 0.011884
+    },
+    {
+      "subrating": "seat_comfort",
+      "test_coverage": 0.83782,
+      "pearson_r_alone": 0.782862,
+      "loss_increase_if_dropped": 0.006895
+    },
+    {
+      "subrating": "food_beverages",
+      "test_coverage": 0.635711,
+      "pearson_r_alone": 0.792573,
+      "loss_increase_if_dropped": 0.004186
+    },
+    {
+      "subrating": "inflight_entertainment",
+      "test_coverage": 0.455585,
+      "pearson_r_alone": 0.677095,
+      "loss_increase_if_dropped": 0.001332
+    },
+    {
+      "subrating": "wifi_connectivity",
+      "test_coverage": 0.267833,
+      "pearson_r_alone": 0.708602,
+      "loss_increase_if_dropped": 0.000386
+    }
+  ],
+  "task2_heldout_rating": {
+    "rmse": 1.378311,
+    "mae": 0.901315,
+    "r2": 0.83782
+  },
+  "task2_indicator_ablation": [
+    {
+      "target": "recommended",
+      "missingness flags": true,
+      "test metric": "log_loss",
+      "value": 0.151038
+    },
+    {
+      "target": "recommended",
+      "missingness flags": false,
+      "test metric": "log_loss",
+      "value": 0.167892
+    },
+    {
+      "target": "overall_rating_repaired",
+      "missingness flags": true,
+      "test metric": "rmse",
+      "value": 1.378311
+    },
+    {
+      "target": "overall_rating_repaired",
+      "missingness flags": false,
+      "test metric": "rmse",
+      "value": 1.431693
+    }
+  ],
+  "task2_cabin_type_recommended": [
+    {
+      "segment": "Business Class",
+      "n_samples": 2097,
+      "feature": "seat_comfort",
+      "coef": 0.733731,
+      "ci_low": 0.503623,
+      "ci_high": 1.100734
+    },
+    {
+      "segment": "Business Class",
+      "n_samples": 2097,
+      "feature": "cabin_service",
+      "coef": 1.037906,
+      "ci_low": 0.775286,
+      "ci_high": 1.424829
+    },
+    {
+      "segment": "Business Class",
+      "n_samples": 2097,
+      "feature": "food_beverages",
+      "coef": 0.172277,
+      "ci_low": -0.109281,
+      "ci_high": 0.421281
+    },
+    {
+      "segment": "Business Class",
+      "n_samples": 2097,
+      "feature": "inflight_entertainment",
+      "coef": 0.02,
+      "ci_low": -0.189709,
+      "ci_high": 0.303085
+    },
+    {
+      "segment": "Business Class",
+      "n_samples": 2097,
+      "feature": "ground_service",
+      "coef": 0.68959,
+      "ci_low": 0.495839,
+      "ci_high": 1.021698
+    },
+    {
+      "segment": "Business Class",
+      "n_samples": 2097,
+      "feature": "wifi_connectivity",
+      "coef": 0.261318,
+      "ci_low": 0.049245,
+      "ci_high": 0.477578
+    },
+    {
+      "segment": "Business Class",
+      "n_samples": 2097,
+      "feature": "value_for_money",
+      "coef": 2.287106,
+      "ci_low": 2.025026,
+      "ci_high": 2.688055
+    },
+    {
+      "segment": "Business Class",
+      "n_samples": 2097,
+      "feature": "seat_comfort_missing",
+      "coef": 0.134502,
+      "ci_low": -0.309971,
+      "ci_high": 0.556823
+    },
+    {
+      "segment": "Business Class",
+      "n_samples": 2097,
+      "feature": "cabin_service_missing",
+      "coef": 0.579751,
+      "ci_low": 0.171241,
+      "ci_high": 0.980818
+    },
+    {
+      "segment": "Business Class",
+      "n_samples": 2097,
+      "feature": "food_beverages_missing",
+      "coef": -0.554165,
+      "ci_low": -1.216495,
+      "ci_high": -0.047634
+    },
+    {
+      "segment": "Business Class",
+      "n_samples": 2097,
+      "feature": "inflight_entertainment_missing",
+      "coef": 0.34319,
+      "ci_low": 0.09165,
+      "ci_high": 0.631923
+    },
+    {
+      "segment": "Business Class",
+      "n_samples": 2097,
+      "feature": "ground_service_missing",
+      "coef": 0.516486,
+      "ci_low": 0.272003,
+      "ci_high": 0.817168
+    },
+    {
+      "segment": "Business Class",
+      "n_samples": 2097,
+      "feature": "wifi_connectivity_missing",
+      "coef": 0.418697,
+      "ci_low": 0.06572,
+      "ci_high": 0.709671
+    },
+    {
+      "segment": "Business Class",
+      "n_samples": 2097,
+      "feature": "value_for_money_missing",
+      "coef": 0.482557,
+      "ci_low": 0.228269,
+      "ci_high": 0.94353
+    },
+    {
+      "segment": "Economy Class",
+      "n_samples": 19127,
+      "feature": "seat_comfort",
+      "coef": 0.589438,
+      "ci_low": 0.478643,
+      "ci_high": 0.700815
+    },
+    {
+      "segment": "Economy Class",
+      "n_samples": 19127,
+      "feature": "cabin_service",
+      "coef": 0.759163,
+      "ci_low": 0.650878,
+      "ci_high": 0.885447
+    },
+    {
+      "segment": "Economy Class",
+      "n_samples": 19127,
+      "feature": "food_beverages",
+      "coef": 0.461057,
+      "ci_low": 0.352033,
+      "ci_high": 0.574373
+    },
+    {
+      "segment": "Economy Class",
+      "n_samples": 19127,
+      "feature": "inflight_entertainment",
+      "coef": 0.011437,
+      "ci_low": -0.098097,
+      "ci_high": 0.116235
+    },
+    {
+      "segment": "Economy Class",
+      "n_samples": 19127,
+      "feature": "ground_service",
+      "coef": 1.16235,
+      "ci_low": 1.050492,
+      "ci_high": 1.262759
+    },
+    {
+      "segment": "Economy Class",
+      "n_samples": 19127,
+      "feature": "wifi_connectivity",
+      "coef": -0.013326,
+      "ci_low": -0.13898,
+      "ci_high": 0.146172
+    },
+    {
+      "segment": "Economy Class",
+      "n_samples": 19127,
+      "feature": "value_for_money",
+      "coef": 2.386854,
+      "ci_low": 2.292849,
+      "ci_high": 2.511647
+    },
+    {
+      "segment": "Economy Class",
+      "n_samples": 19127,
+      "feature": "seat_comfort_missing",
+      "coef": 0.048636,
+      "ci_low": -0.219487,
+      "ci_high": 0.354022
+    },
+    {
+      "segment": "Economy Class",
+      "n_samples": 19127,
+      "feature": "cabin_service_missing",
+      "coef": 0.15418,
+      "ci_low": -0.145046,
+      "ci_high": 0.374606
+    },
+    {
+      "segment": "Economy Class",
+      "n_samples": 19127,
+      "feature": "food_beverages_missing",
+      "coef": 0.017222,
+      "ci_low": -0.120601,
+      "ci_high": 0.142606
+    },
+    {
+      "segment": "Economy Class",
+      "n_samples": 19127,
+      "feature": "inflight_entertainment_missing",
+      "coef": 0.077027,
+      "ci_low": -0.006448,
+      "ci_high": 0.191907
+    },
+    {
+      "segment": "Economy Class",
+      "n_samples": 19127,
+      "feature": "ground_service_missing",
+      "coef": 0.766766,
+      "ci_low": 0.691049,
+      "ci_high": 0.872661
+    },
+    {
+      "segment": "Economy Class",
+      "n_samples": 19127,
+      "feature": "wifi_connectivity_missing",
+      "coef": 0.185824,
+      "ci_low": 0.056492,
+      "ci_high": 0.306801
+    },
+    {
+      "segment": "Economy Class",
+      "n_samples": 19127,
+      "feature": "value_for_money_missing",
+      "coef": 0.312301,
+      "ci_low": 0.235889,
+      "ci_high": 0.405623
+    },
+    {
+      "segment": "First Class",
+      "n_samples": 186,
+      "feature": "seat_comfort",
+      "coef": -0.581484,
+      "ci_low": -1.052136,
+      "ci_high": 0.378221
+    },
+    {
+      "segment": "First Class",
+      "n_samples": 186,
+      "feature": "cabin_service",
+      "coef": 1.392798,
+      "ci_low": 0.634053,
+      "ci_high": 1.912202
+    },
+    {
+      "segment": "First Class",
+      "n_samples": 186,
+      "feature": "food_beverages",
+      "coef": 0.431833,
+      "ci_low": -0.133592,
+      "ci_high": 1.306534
+    },
+    {
+      "segment": "First Class",
+      "n_samples": 186,
+      "feature": "inflight_entertainment",
+      "coef": 0.176062,
+      "ci_low": -0.337653,
+      "ci_high": 0.898445
+    },
+    {
+      "segment": "First Class",
+      "n_samples": 186,
+      "feature": "ground_service",
+      "coef": 0.668395,
+      "ci_low": 0.093078,
+      "ci_high": 1.397854
+    },
+    {
+      "segment": "First Class",
+      "n_samples": 186,
+      "feature": "wifi_connectivity",
+      "coef": 0.171009,
+      "ci_low": -0.379548,
+      "ci_high": 0.778896
+    },
+    {
+      "segment": "First Class",
+      "n_samples": 186,
+      "feature": "value_for_money",
+      "coef": 2.69188,
+      "ci_low": 2.140564,
+      "ci_high": 3.093211
+    },
+    {
+      "segment": "First Class",
+      "n_samples": 186,
+      "feature": "seat_comfort_missing",
+      "coef": 0.129735,
+      "ci_low": -0.202553,
+      "ci_high": 0.457941
+    },
+    {
+      "segment": "First Class",
+      "n_samples": 186,
+      "feature": "cabin_service_missing",
+      "coef": 0.128658,
+      "ci_low": -0.200872,
+      "ci_high": 0.45414
+    },
+    {
+      "segment": "First Class",
+      "n_samples": 186,
+      "feature": "food_beverages_missing",
+      "coef": -0.262192,
+      "ci_low": -0.675908,
+      "ci_high": 0.19934
+    },
+    {
+      "segment": "First Class",
+      "n_samples": 186,
+      "feature": "inflight_entertainment_missing",
+      "coef": -0.208347,
+      "ci_low": -0.727952,
+      "ci_high": 0.371494
+    },
+    {
+      "segment": "First Class",
+      "n_samples": 186,
+      "feature": "ground_service_missing",
+      "coef": 0.769418,
+      "ci_low": 0.115957,
+      "ci_high": 1.332469
+    },
+    {
+      "segment": "First Class",
+      "n_samples": 186,
+      "feature": "wifi_connectivity_missing",
+      "coef": 0.148542,
+      "ci_low": -0.385569,
+      "ci_high": 0.686877
+    },
+    {
+      "segment": "First Class",
+      "n_samples": 186,
+      "feature": "value_for_money_missing",
+      "coef": 1.5e-05,
+      "ci_low": -4.3e-05,
+      "ci_high": 5.6e-05
+    },
+    {
+      "segment": "Premium Economy",
+      "n_samples": 646,
+      "feature": "seat_comfort",
+      "coef": 0.597559,
+      "ci_low": 0.192738,
+      "ci_high": 1.138014
+    },
+    {
+      "segment": "Premium Economy",
+      "n_samples": 646,
+      "feature": "cabin_service",
+      "coef": 0.808656,
+      "ci_low": 0.376623,
+      "ci_high": 1.304088
+    },
+    {
+      "segment": "Premium Economy",
+      "n_samples": 646,
+      "feature": "food_beverages",
+      "coef": 0.264891,
+      "ci_low": -0.224411,
+      "ci_high": 0.751811
+    },
+    {
+      "segment": "Premium Economy",
+      "n_samples": 646,
+      "feature": "inflight_entertainment",
+      "coef": 0.348736,
+      "ci_low": -0.057482,
+      "ci_high": 0.759544
+    },
+    {
+      "segment": "Premium Economy",
+      "n_samples": 646,
+      "feature": "ground_service",
+      "coef": 0.739233,
+      "ci_low": 0.321669,
+      "ci_high": 1.194815
+    },
+    {
+      "segment": "Premium Economy",
+      "n_samples": 646,
+      "feature": "wifi_connectivity",
+      "coef": -0.086814,
+      "ci_low": -0.394094,
+      "ci_high": 0.233319
+    },
+    {
+      "segment": "Premium Economy",
+      "n_samples": 646,
+      "feature": "value_for_money",
+      "coef": 2.510871,
+      "ci_low": 2.01727,
+      "ci_high": 3.222121
+    },
+    {
+      "segment": "Premium Economy",
+      "n_samples": 646,
+      "feature": "seat_comfort_missing",
+      "coef": -0.16861,
+      "ci_low": -0.544862,
+      "ci_high": 0.251851
+    },
+    {
+      "segment": "Premium Economy",
+      "n_samples": 646,
+      "feature": "cabin_service_missing",
+      "coef": -0.167213,
+      "ci_low": -0.540343,
+      "ci_high": 0.249763
+    },
+    {
+      "segment": "Premium Economy",
+      "n_samples": 646,
+      "feature": "food_beverages_missing",
+      "coef": 0.109981,
+      "ci_low": -0.57601,
+      "ci_high": 0.740436
+    },
+    {
+      "segment": "Premium Economy",
+      "n_samples": 646,
+      "feature": "inflight_entertainment_missing",
+      "coef": 0.505701,
+      "ci_low": 0.092246,
+      "ci_high": 1.000756
+    },
+    {
+      "segment": "Premium Economy",
+      "n_samples": 646,
+      "feature": "ground_service_missing",
+      "coef": 0.695509,
+      "ci_low": 0.062365,
+      "ci_high": 1.377239
+    },
+    {
+      "segment": "Premium Economy",
+      "n_samples": 646,
+      "feature": "wifi_connectivity_missing",
+      "coef": -0.113051,
+      "ci_low": -0.614759,
+      "ci_high": 0.385891
+    },
+    {
+      "segment": "Premium Economy",
+      "n_samples": 646,
+      "feature": "value_for_money_missing",
+      "coef": -6.3e-05,
+      "ci_low": -0.000137,
+      "ci_high": 0.00024
+    }
+  ],
+  "task2_cabin_type_rating": [
+    {
+      "segment": "Business Class",
+      "n_samples": 2077,
+      "feature": "seat_comfort",
+      "coef": 0.285388,
+      "ci_low": 0.189999,
+      "ci_high": 0.361882
+    },
+    {
+      "segment": "Business Class",
+      "n_samples": 2077,
+      "feature": "cabin_service",
+      "coef": 0.482764,
+      "ci_low": 0.377181,
+      "ci_high": 0.608306
+    },
+    {
+      "segment": "Business Class",
+      "n_samples": 2077,
+      "feature": "food_beverages",
+      "coef": 0.273564,
+      "ci_low": 0.168114,
+      "ci_high": 0.369758
+    },
+    {
+      "segment": "Business Class",
+      "n_samples": 2077,
+      "feature": "inflight_entertainment",
+      "coef": 0.067565,
+      "ci_low": 0.003451,
+      "ci_high": 0.121776
+    },
+    {
+      "segment": "Business Class",
+      "n_samples": 2077,
+      "feature": "ground_service",
+      "coef": 0.510756,
+      "ci_low": 0.405273,
+      "ci_high": 0.611087
+    },
+    {
+      "segment": "Business Class",
+      "n_samples": 2077,
+      "feature": "wifi_connectivity",
+      "coef": 0.045945,
+      "ci_low": -0.014275,
+      "ci_high": 0.097001
+    },
+    {
+      "segment": "Business Class",
+      "n_samples": 2077,
+      "feature": "value_for_money",
+      "coef": 1.823416,
+      "ci_low": 1.704799,
+      "ci_high": 1.956419
+    },
+    {
+      "segment": "Business Class",
+      "n_samples": 2077,
+      "feature": "seat_comfort_missing",
+      "coef": 0.181449,
+      "ci_low": 0.006614,
+      "ci_high": 0.429944
+    },
+    {
+      "segment": "Business Class",
+      "n_samples": 2077,
+      "feature": "cabin_service_missing",
+      "coef": 0.124265,
+      "ci_low": -0.097615,
+      "ci_high": 0.394782
+    },
+    {
+      "segment": "Business Class",
+      "n_samples": 2077,
+      "feature": "food_beverages_missing",
+      "coef": -0.256823,
+      "ci_low": -0.45151,
+      "ci_high": -0.070108
+    },
+    {
+      "segment": "Business Class",
+      "n_samples": 2077,
+      "feature": "inflight_entertainment_missing",
+      "coef": 0.13908,
+      "ci_low": 0.067674,
+      "ci_high": 0.210606
+    },
+    {
+      "segment": "Business Class",
+      "n_samples": 2077,
+      "feature": "ground_service_missing",
+      "coef": 0.398143,
+      "ci_low": 0.303945,
+      "ci_high": 0.518641
+    },
+    {
+      "segment": "Business Class",
+      "n_samples": 2077,
+      "feature": "wifi_connectivity_missing",
+      "coef": 0.066594,
+      "ci_low": -0.013553,
+      "ci_high": 0.144679
+    },
+    {
+      "segment": "Business Class",
+      "n_samples": 2077,
+      "feature": "value_for_money_missing",
+      "coef": 0.39713,
+      "ci_low": 0.149429,
+      "ci_high": 0.56969
+    },
+    {
+      "segment": "Economy Class",
+      "n_samples": 18835,
+      "feature": "seat_comfort",
+      "coef": 0.206126,
+      "ci_low": 0.16709,
+      "ci_high": 0.251348
+    },
+    {
+      "segment": "Economy Class",
+      "n_samples": 18835,
+      "feature": "cabin_service",
+      "coef": 0.280263,
+      "ci_low": 0.238116,
+      "ci_high": 0.318398
+    },
+    {
+      "segment": "Economy Class",
+      "n_samples": 18835,
+      "feature": "food_beverages",
+      "coef": 0.244935,
+      "ci_low": 0.213659,
+      "ci_high": 0.27646
+    },
+    {
+      "segment": "Economy Class",
+      "n_samples": 18835,
+      "feature": "inflight_entertainment",
+      "coef": 0.033669,
+      "ci_low": 0.004084,
+      "ci_high": 0.063229
+    },
+    {
+      "segment": "Economy Class",
+      "n_samples": 18835,
+      "feature": "ground_service",
+      "coef": 0.730008,
+      "ci_low": 0.682705,
+      "ci_high": 0.773611
+    },
+    {
+      "segment": "Economy Class",
+      "n_samples": 18835,
+      "feature": "wifi_connectivity",
+      "coef": -0.02711,
+      "ci_low": -0.055177,
+      "ci_high": 0.001049
+    },
+    {
+      "segment": "Economy Class",
+      "n_samples": 18835,
+      "feature": "value_for_money",
+      "coef": 1.991696,
+      "ci_low": 1.936443,
+      "ci_high": 2.052681
+    },
+    {
+      "segment": "Economy Class",
+      "n_samples": 18835,
+      "feature": "seat_comfort_missing",
+      "coef": -0.046772,
+      "ci_low": -0.129528,
+      "ci_high": 0.032136
+    },
+    {
+      "segment": "Economy Class",
+      "n_samples": 18835,
+      "feature": "cabin_service_missing",
+      "coef": -0.081875,
+      "ci_low": -0.152506,
+      "ci_high": 0.001222
+    },
+    {
+      "segment": "Economy Class",
+      "n_samples": 18835,
+      "feature": "food_beverages_missing",
+      "coef": -0.026581,
+      "ci_low": -0.049845,
+      "ci_high": 0.003081
+    },
+    {
+      "segment": "Economy Class",
+      "n_samples": 18835,
+      "feature": "inflight_entertainment_missing",
+      "coef": 0.074604,
+      "ci_low": 0.046457,
+      "ci_high": 0.100694
+    },
+    {
+      "segment": "Economy Class",
+      "n_samples": 18835,
+      "feature": "ground_service_missing",
+      "coef": 0.537753,
+      "ci_low": 0.502953,
+      "ci_high": 0.571836
+    },
+    {
+      "segment": "Economy Class",
+      "n_samples": 18835,
+      "feature": "wifi_connectivity_missing",
+      "coef": -0.066013,
+      "ci_low": -0.092076,
+      "ci_high": -0.037574
+    },
+    {
+      "segment": "Economy Class",
+      "n_samples": 18835,
+      "feature": "value_for_money_missing",
+      "coef": 0.425572,
+      "ci_low": 0.33225,
+      "ci_high": 0.526434
+    },
+    {
+      "segment": "First Class",
+      "n_samples": 185,
+      "feature": "seat_comfort",
+      "coef": 0.125298,
+      "ci_low": -0.146156,
+      "ci_high": 0.366938
+    },
+    {
+      "segment": "First Class",
+      "n_samples": 185,
+      "feature": "cabin_service",
+      "coef": 0.402798,
+      "ci_low": 0.172766,
+      "ci_high": 0.637362
+    },
+    {
+      "segment": "First Class",
+      "n_samples": 185,
+      "feature": "food_beverages",
+      "coef": 0.285353,
+      "ci_low": 0.096037,
+      "ci_high": 0.487487
+    },
+    {
+      "segment": "First Class",
+      "n_samples": 185,
+      "feature": "inflight_entertainment",
+      "coef": 0.054603,
+      "ci_low": -0.137399,
+      "ci_high": 0.220385
+    },
+    {
+      "segment": "First Class",
+      "n_samples": 185,
+      "feature": "ground_service",
+      "coef": 0.508617,
+      "ci_low": 0.219085,
+      "ci_high": 0.82261
+    },
+    {
+      "segment": "First Class",
+      "n_samples": 185,
+      "feature": "wifi_connectivity",
+      "coef": 0.097397,
+      "ci_low": -0.006384,
+      "ci_high": 0.222728
+    },
+    {
+      "segment": "First Class",
+      "n_samples": 185,
+      "feature": "value_for_money",
+      "coef": 2.027301,
+      "ci_low": 1.621944,
+      "ci_high": 2.372854
+    },
+    {
+      "segment": "First Class",
+      "n_samples": 185,
+      "feature": "seat_comfort_missing",
+      "coef": 0.050996,
+      "ci_low": -0.165742,
+      "ci_high": 0.281419
+    },
+    {
+      "segment": "First Class",
+      "n_samples": 185,
+      "feature": "cabin_service_missing",
+      "coef": 0.050433,
+      "ci_low": -0.163911,
+      "ci_high": 0.278309
+    },
+    {
+      "segment": "First Class",
+      "n_samples": 185,
+      "feature": "food_beverages_missing",
+      "coef": -0.245581,
+      "ci_low": -0.664475,
+      "ci_high": 0.095295
+    },
+    {
+      "segment": "First Class",
+      "n_samples": 185,
+      "feature": "inflight_entertainment_missing",
+      "coef": 0.059843,
+      "ci_low": -0.174538,
+      "ci_high": 0.320751
+    },
+    {
+      "segment": "First Class",
+      "n_samples": 185,
+      "feature": "ground_service_missing",
+      "coef": 0.493451,
+      "ci_low": 0.113692,
+      "ci_high": 0.785859
+    },
+    {
+      "segment": "First Class",
+      "n_samples": 185,
+      "feature": "wifi_connectivity_missing",
+      "coef": 0.050294,
+      "ci_low": -0.150204,
+      "ci_high": 0.271441
+    },
+    {
+      "segment": "First Class",
+      "n_samples": 185,
+      "feature": "value_for_money_missing",
+      "coef": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0
+    },
+    {
+      "segment": "Premium Economy",
+      "n_samples": 646,
+      "feature": "seat_comfort",
+      "coef": 0.227426,
+      "ci_low": 0.085824,
+      "ci_high": 0.397829
+    },
+    {
+      "segment": "Premium Economy",
+      "n_samples": 646,
+      "feature": "cabin_service",
+      "coef": 0.508019,
+      "ci_low": 0.313421,
+      "ci_high": 0.714617
+    },
+    {
+      "segment": "Premium Economy",
+      "n_samples": 646,
+      "feature": "food_beverages",
+      "coef": 0.165955,
+      "ci_low": 0.004568,
+      "ci_high": 0.316115
+    },
+    {
+      "segment": "Premium Economy",
+      "n_samples": 646,
+      "feature": "inflight_entertainment",
+      "coef": 0.149589,
+      "ci_low": 0.039938,
+      "ci_high": 0.248592
+    },
+    {
+      "segment": "Premium Economy",
+      "n_samples": 646,
+      "feature": "ground_service",
+      "coef": 0.577737,
+      "ci_low": 0.407696,
+      "ci_high": 0.793359
+    },
+    {
+      "segment": "Premium Economy",
+      "n_samples": 646,
+      "feature": "wifi_connectivity",
+      "coef": -0.039624,
+      "ci_low": -0.128643,
+      "ci_high": 0.059322
+    },
+    {
+      "segment": "Premium Economy",
+      "n_samples": 646,
+      "feature": "value_for_money",
+      "coef": 1.876203,
+      "ci_low": 1.611144,
+      "ci_high": 2.121022
+    },
+    {
+      "segment": "Premium Economy",
+      "n_samples": 646,
+      "feature": "seat_comfort_missing",
+      "coef": -0.226779,
+      "ci_low": -0.403542,
+      "ci_high": -0.06723
+    },
+    {
+      "segment": "Premium Economy",
+      "n_samples": 646,
+      "feature": "cabin_service_missing",
+      "coef": -0.224273,
+      "ci_low": -0.399083,
+      "ci_high": -0.066487
+    },
+    {
+      "segment": "Premium Economy",
+      "n_samples": 646,
+      "feature": "food_beverages_missing",
+      "coef": 0.080448,
+      "ci_low": -0.063773,
+      "ci_high": 0.230288
+    },
+    {
+      "segment": "Premium Economy",
+      "n_samples": 646,
+      "feature": "inflight_entertainment_missing",
+      "coef": 0.069426,
+      "ci_low": -0.073152,
+      "ci_high": 0.199271
+    },
+    {
+      "segment": "Premium Economy",
+      "n_samples": 646,
+      "feature": "ground_service_missing",
+      "coef": 0.44121,
+      "ci_low": 0.170892,
+      "ci_high": 0.736247
+    },
+    {
+      "segment": "Premium Economy",
+      "n_samples": 646,
+      "feature": "wifi_connectivity_missing",
+      "coef": -0.035307,
+      "ci_low": -0.150306,
+      "ci_high": 0.085832
+    },
+    {
+      "segment": "Premium Economy",
+      "n_samples": 646,
+      "feature": "value_for_money_missing",
+      "coef": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0
+    }
+  ],
+  "task2_traveller_type_recommended": [
+    {
+      "segment": "Business",
+      "n_samples": 2694,
+      "feature": "seat_comfort",
+      "coef": 0.654957,
+      "ci_low": 0.393639,
+      "ci_high": 0.976186
+    },
+    {
+      "segment": "Business",
+      "n_samples": 2694,
+      "feature": "cabin_service",
+      "coef": 0.862661,
+      "ci_low": 0.596675,
+      "ci_high": 1.202951
+    },
+    {
+      "segment": "Business",
+      "n_samples": 2694,
+      "feature": "food_beverages",
+      "coef": 0.406072,
+      "ci_low": 0.161599,
+      "ci_high": 0.692368
+    },
+    {
+      "segment": "Business",
+      "n_samples": 2694,
+      "feature": "inflight_entertainment",
+      "coef": 0.010366,
+      "ci_low": -0.203918,
+      "ci_high": 0.252896
+    },
+    {
+      "segment": "Business",
+      "n_samples": 2694,
+      "feature": "ground_service",
+      "coef": 0.851518,
+      "ci_low": 0.622097,
+      "ci_high": 1.132175
+    },
+    {
+      "segment": "Business",
+      "n_samples": 2694,
+      "feature": "wifi_connectivity",
+      "coef": 0.122015,
+      "ci_low": -0.064081,
+      "ci_high": 0.37472
+    },
+    {
+      "segment": "Business",
+      "n_samples": 2694,
+      "feature": "value_for_money",
+      "coef": 2.171555,
+      "ci_low": 1.906638,
+      "ci_high": 2.549928
+    },
+    {
+      "segment": "Business",
+      "n_samples": 2694,
+      "feature": "seat_comfort_missing",
+      "coef": -0.318812,
+      "ci_low": -0.585693,
+      "ci_high": -0.123516
+    },
+    {
+      "segment": "Business",
+      "n_samples": 2694,
+      "feature": "cabin_service_missing",
+      "coef": -0.400912,
+      "ci_low": -0.621191,
+      "ci_high": -0.186018
+    },
+    {
+      "segment": "Business",
+      "n_samples": 2694,
+      "feature": "food_beverages_missing",
+      "coef": -0.18139,
+      "ci_low": -0.444515,
+      "ci_high": 0.069176
+    },
+    {
+      "segment": "Business",
+      "n_samples": 2694,
+      "feature": "inflight_entertainment_missing",
+      "coef": 0.183889,
+      "ci_low": -0.042306,
+      "ci_high": 0.429332
+    },
+    {
+      "segment": "Business",
+      "n_samples": 2694,
+      "feature": "ground_service_missing",
+      "coef": 0.745565,
+      "ci_low": -0.251166,
+      "ci_high": 1.183903
+    },
+    {
+      "segment": "Business",
+      "n_samples": 2694,
+      "feature": "wifi_connectivity_missing",
+      "coef": 0.483726,
+      "ci_low": 0.215369,
+      "ci_high": 0.801029
+    },
+    {
+      "segment": "Business",
+      "n_samples": 2694,
+      "feature": "value_for_money_missing",
+      "coef": 0.000385,
+      "ci_low": -0.001026,
+      "ci_high": 0.001072
+    },
+    {
+      "segment": "Couple Leisure",
+      "n_samples": 5262,
+      "feature": "seat_comfort",
+      "coef": 0.556601,
+      "ci_low": 0.411677,
+      "ci_high": 0.771875
+    },
+    {
+      "segment": "Couple Leisure",
+      "n_samples": 5262,
+      "feature": "cabin_service",
+      "coef": 0.790066,
+      "ci_low": 0.60249,
+      "ci_high": 0.996303
+    },
+    {
+      "segment": "Couple Leisure",
+      "n_samples": 5262,
+      "feature": "food_beverages",
+      "coef": 0.444307,
+      "ci_low": 0.214577,
+      "ci_high": 0.634965
+    },
+    {
+      "segment": "Couple Leisure",
+      "n_samples": 5262,
+      "feature": "inflight_entertainment",
+      "coef": -0.09144,
+      "ci_low": -0.260313,
+      "ci_high": 0.108466
+    },
+    {
+      "segment": "Couple Leisure",
+      "n_samples": 5262,
+      "feature": "ground_service",
+      "coef": 0.933358,
+      "ci_low": 0.77058,
+      "ci_high": 1.106392
+    },
+    {
+      "segment": "Couple Leisure",
+      "n_samples": 5262,
+      "feature": "wifi_connectivity",
+      "coef": 0.094678,
+      "ci_low": -0.099676,
+      "ci_high": 0.309172
+    },
+    {
+      "segment": "Couple Leisure",
+      "n_samples": 5262,
+      "feature": "value_for_money",
+      "coef": 2.076008,
+      "ci_low": 1.926158,
+      "ci_high": 2.321238
+    },
+    {
+      "segment": "Couple Leisure",
+      "n_samples": 5262,
+      "feature": "seat_comfort_missing",
+      "coef": 0.094701,
+      "ci_low": -0.158706,
+      "ci_high": 0.308185
+    },
+    {
+      "segment": "Couple Leisure",
+      "n_samples": 5262,
+      "feature": "cabin_service_missing",
+      "coef": -0.270617,
+      "ci_low": -0.441821,
+      "ci_high": -0.09827
+    },
+    {
+      "segment": "Couple Leisure",
+      "n_samples": 5262,
+      "feature": "food_beverages_missing",
+      "coef": 0.007938,
+      "ci_low": -0.175918,
+      "ci_high": 0.197846
+    },
+    {
+      "segment": "Couple Leisure",
+      "n_samples": 5262,
+      "feature": "inflight_entertainment_missing",
+      "coef": 0.113653,
+      "ci_low": -0.058366,
+      "ci_high": 0.2955
+    },
+    {
+      "segment": "Couple Leisure",
+      "n_samples": 5262,
+      "feature": "ground_service_missing",
+      "coef": 0.335375,
+      "ci_low": -0.105593,
+      "ci_high": 0.732803
+    },
+    {
+      "segment": "Couple Leisure",
+      "n_samples": 5262,
+      "feature": "wifi_connectivity_missing",
+      "coef": 0.246546,
+      "ci_low": 0.036817,
+      "ci_high": 0.494138
+    },
+    {
+      "segment": "Couple Leisure",
+      "n_samples": 5262,
+      "feature": "value_for_money_missing",
+      "coef": 0.001904,
+      "ci_low": -0.002478,
+      "ci_high": 0.001752
+    },
+    {
+      "segment": "Family Leisure",
+      "n_samples": 4350,
+      "feature": "seat_comfort",
+      "coef": 0.497767,
+      "ci_low": 0.242863,
+      "ci_high": 0.758232
+    },
+    {
+      "segment": "Family Leisure",
+      "n_samples": 4350,
+      "feature": "cabin_service",
+      "coef": 0.708768,
+      "ci_low": 0.487943,
+      "ci_high": 0.983816
+    },
+    {
+      "segment": "Family Leisure",
+      "n_samples": 4350,
+      "feature": "food_beverages",
+      "coef": 0.471345,
+      "ci_low": 0.243757,
+      "ci_high": 0.756771
+    },
+    {
+      "segment": "Family Leisure",
+      "n_samples": 4350,
+      "feature": "inflight_entertainment",
+      "coef": -0.119873,
+      "ci_low": -0.329553,
+      "ci_high": 0.072524
+    },
+    {
+      "segment": "Family Leisure",
+      "n_samples": 4350,
+      "feature": "ground_service",
+      "coef": 1.184362,
+      "ci_low": 0.995044,
+      "ci_high": 1.441047
+    },
+    {
+      "segment": "Family Leisure",
+      "n_samples": 4350,
+      "feature": "wifi_connectivity",
+      "coef": 0.089731,
+      "ci_low": -0.1128,
+      "ci_high": 0.25985
+    },
+    {
+      "segment": "Family Leisure",
+      "n_samples": 4350,
+      "feature": "value_for_money",
+      "coef": 2.057461,
+      "ci_low": 1.797942,
+      "ci_high": 2.401129
+    },
+    {
+      "segment": "Family Leisure",
+      "n_samples": 4350,
+      "feature": "seat_comfort_missing",
+      "coef": 0.345352,
+      "ci_low": -0.022965,
+      "ci_high": 0.589253
+    },
+    {
+      "segment": "Family Leisure",
+      "n_samples": 4350,
+      "feature": "cabin_service_missing",
+      "coef": -0.603916,
+      "ci_low": -0.861544,
+      "ci_high": -0.219073
+    },
+    {
+      "segment": "Family Leisure",
+      "n_samples": 4350,
+      "feature": "food_beverages_missing",
+      "coef": -0.029171,
+      "ci_low": -0.279239,
+      "ci_high": 0.201296
+    },
+    {
+      "segment": "Family Leisure",
+      "n_samples": 4350,
+      "feature": "inflight_entertainment_missing",
+      "coef": 0.028156,
+      "ci_low": -0.19111,
+      "ci_high": 0.244261
+    },
+    {
+      "segment": "Family Leisure",
+      "n_samples": 4350,
+      "feature": "ground_service_missing",
+      "coef": 0.354108,
+      "ci_low": -0.007507,
+      "ci_high": 0.713275
+    },
+    {
+      "segment": "Family Leisure",
+      "n_samples": 4350,
+      "feature": "wifi_connectivity_missing",
+      "coef": 0.283378,
+      "ci_low": 0.073822,
+      "ci_high": 0.567529
+    },
+    {
+      "segment": "Family Leisure",
+      "n_samples": 4350,
+      "feature": "value_for_money_missing",
+      "coef": -0.094755,
+      "ci_low": -0.202098,
+      "ci_high": 0.000598
+    },
+    {
+      "segment": "Solo Leisure",
+      "n_samples": 7113,
+      "feature": "seat_comfort",
+      "coef": 0.574207,
+      "ci_low": 0.410545,
+      "ci_high": 0.743867
+    },
+    {
+      "segment": "Solo Leisure",
+      "n_samples": 7113,
+      "feature": "cabin_service",
+      "coef": 0.544422,
+      "ci_low": 0.399599,
+      "ci_high": 0.732374
+    },
+    {
+      "segment": "Solo Leisure",
+      "n_samples": 7113,
+      "feature": "food_beverages",
+      "coef": 0.464792,
+      "ci_low": 0.29716,
+      "ci_high": 0.644868
+    },
+    {
+      "segment": "Solo Leisure",
+      "n_samples": 7113,
+      "feature": "inflight_entertainment",
+      "coef": 0.129053,
+      "ci_low": -0.027676,
+      "ci_high": 0.261956
+    },
+    {
+      "segment": "Solo Leisure",
+      "n_samples": 7113,
+      "feature": "ground_service",
+      "coef": 1.199072,
+      "ci_low": 1.069879,
+      "ci_high": 1.36157
+    },
+    {
+      "segment": "Solo Leisure",
+      "n_samples": 7113,
+      "feature": "wifi_connectivity",
+      "coef": 0.021328,
+      "ci_low": -0.100016,
+      "ci_high": 0.190549
+    },
+    {
+      "segment": "Solo Leisure",
+      "n_samples": 7113,
+      "feature": "value_for_money",
+      "coef": 2.066387,
+      "ci_low": 1.899361,
+      "ci_high": 2.276789
+    },
+    {
+      "segment": "Solo Leisure",
+      "n_samples": 7113,
+      "feature": "seat_comfort_missing",
+      "coef": 0.242473,
+      "ci_low": -0.194799,
+      "ci_high": 0.550034
+    },
+    {
+      "segment": "Solo Leisure",
+      "n_samples": 7113,
+      "feature": "cabin_service_missing",
+      "coef": -0.476477,
+      "ci_low": -0.760457,
+      "ci_high": -0.15952
+    },
+    {
+      "segment": "Solo Leisure",
+      "n_samples": 7113,
+      "feature": "food_beverages_missing",
+      "coef": 0.059573,
+      "ci_low": -0.102396,
+      "ci_high": 0.23304
+    },
+    {
+      "segment": "Solo Leisure",
+      "n_samples": 7113,
+      "feature": "inflight_entertainment_missing",
+      "coef": 0.144618,
+      "ci_low": -0.016178,
+      "ci_high": 0.308818
+    },
+    {
+      "segment": "Solo Leisure",
+      "n_samples": 7113,
+      "feature": "ground_service_missing",
+      "coef": 0.326677,
+      "ci_low": 0.006987,
+      "ci_high": 0.807716
+    },
+    {
+      "segment": "Solo Leisure",
+      "n_samples": 7113,
+      "feature": "wifi_connectivity_missing",
+      "coef": 0.098337,
+      "ci_low": -0.07491,
+      "ci_high": 0.317894
+    },
+    {
+      "segment": "Solo Leisure",
+      "n_samples": 7113,
+      "feature": "value_for_money_missing",
+      "coef": 0.600825,
+      "ci_low": -0.227899,
+      "ci_high": 1.164176
+    }
+  ],
+  "task2_traveller_type_rating": [
+    {
+      "segment": "Business",
+      "n_samples": 2694,
+      "feature": "seat_comfort",
+      "coef": 0.324071,
+      "ci_low": 0.242689,
+      "ci_high": 0.418228
+    },
+    {
+      "segment": "Business",
+      "n_samples": 2694,
+      "feature": "cabin_service",
+      "coef": 0.373908,
+      "ci_low": 0.292313,
+      "ci_high": 0.455574
+    },
+    {
+      "segment": "Business",
+      "n_samples": 2694,
+      "feature": "food_beverages",
+      "coef": 0.332325,
+      "ci_low": 0.249447,
+      "ci_high": 0.399222
+    },
+    {
+      "segment": "Business",
+      "n_samples": 2694,
+      "feature": "inflight_entertainment",
+      "coef": 0.040941,
+      "ci_low": -0.018411,
+      "ci_high": 0.110904
+    },
+    {
+      "segment": "Business",
+      "n_samples": 2694,
+      "feature": "ground_service",
+      "coef": 0.742501,
+      "ci_low": 0.631837,
+      "ci_high": 0.864787
+    },
+    {
+      "segment": "Business",
+      "n_samples": 2694,
+      "feature": "wifi_connectivity",
+      "coef": 0.021095,
+      "ci_low": -0.036599,
+      "ci_high": 0.075604
+    },
+    {
+      "segment": "Business",
+      "n_samples": 2694,
+      "feature": "value_for_money",
+      "coef": 1.552637,
+      "ci_low": 1.424569,
+      "ci_high": 1.667144
+    },
+    {
+      "segment": "Business",
+      "n_samples": 2694,
+      "feature": "seat_comfort_missing",
+      "coef": -0.153348,
+      "ci_low": -0.274483,
+      "ci_high": -0.029085
+    },
+    {
+      "segment": "Business",
+      "n_samples": 2694,
+      "feature": "cabin_service_missing",
+      "coef": -0.152078,
+      "ci_low": -0.262221,
+      "ci_high": -0.035876
+    },
+    {
+      "segment": "Business",
+      "n_samples": 2694,
+      "feature": "food_beverages_missing",
+      "coef": -0.132063,
+      "ci_low": -0.199083,
+      "ci_high": -0.059075
+    },
+    {
+      "segment": "Business",
+      "n_samples": 2694,
+      "feature": "inflight_entertainment_missing",
+      "coef": 0.084931,
+      "ci_low": 0.023834,
+      "ci_high": 0.156662
+    },
+    {
+      "segment": "Business",
+      "n_samples": 2694,
+      "feature": "ground_service_missing",
+      "coef": 0.032761,
+      "ci_low": -0.054212,
+      "ci_high": 0.128142
+    },
+    {
+      "segment": "Business",
+      "n_samples": 2694,
+      "feature": "wifi_connectivity_missing",
+      "coef": 0.010815,
+      "ci_low": -0.065843,
+      "ci_high": 0.074931
+    },
+    {
+      "segment": "Business",
+      "n_samples": 2694,
+      "feature": "value_for_money_missing",
+      "coef": 0.0,
+      "ci_low": -0.0,
+      "ci_high": 0.0
+    },
+    {
+      "segment": "Couple Leisure",
+      "n_samples": 5262,
+      "feature": "seat_comfort",
+      "coef": 0.30472,
+      "ci_low": 0.242915,
+      "ci_high": 0.367056
+    },
+    {
+      "segment": "Couple Leisure",
+      "n_samples": 5262,
+      "feature": "cabin_service",
+      "coef": 0.312203,
+      "ci_low": 0.243859,
+      "ci_high": 0.375791
+    },
+    {
+      "segment": "Couple Leisure",
+      "n_samples": 5262,
+      "feature": "food_beverages",
+      "coef": 0.32396,
+      "ci_low": 0.26745,
+      "ci_high": 0.384544
+    },
+    {
+      "segment": "Couple Leisure",
+      "n_samples": 5262,
+      "feature": "inflight_entertainment",
+      "coef": 0.007682,
+      "ci_low": -0.044035,
+      "ci_high": 0.069177
+    },
+    {
+      "segment": "Couple Leisure",
+      "n_samples": 5262,
+      "feature": "ground_service",
+      "coef": 0.929104,
+      "ci_low": 0.821175,
+      "ci_high": 1.00786
+    },
+    {
+      "segment": "Couple Leisure",
+      "n_samples": 5262,
+      "feature": "wifi_connectivity",
+      "coef": 0.004902,
+      "ci_low": -0.041917,
+      "ci_high": 0.055985
+    },
+    {
+      "segment": "Couple Leisure",
+      "n_samples": 5262,
+      "feature": "value_for_money",
+      "coef": 1.536449,
+      "ci_low": 1.439126,
+      "ci_high": 1.62678
+    },
+    {
+      "segment": "Couple Leisure",
+      "n_samples": 5262,
+      "feature": "seat_comfort_missing",
+      "coef": -0.118625,
+      "ci_low": -0.183977,
+      "ci_high": -0.036595
+    },
+    {
+      "segment": "Couple Leisure",
+      "n_samples": 5262,
+      "feature": "cabin_service_missing",
+      "coef": -0.13666,
+      "ci_low": -0.191139,
+      "ci_high": -0.08521
+    },
+    {
+      "segment": "Couple Leisure",
+      "n_samples": 5262,
+      "feature": "food_beverages_missing",
+      "coef": -0.052699,
+      "ci_low": -0.099384,
+      "ci_high": -0.013327
+    },
+    {
+      "segment": "Couple Leisure",
+      "n_samples": 5262,
+      "feature": "inflight_entertainment_missing",
+      "coef": 0.061273,
+      "ci_low": 0.022155,
+      "ci_high": 0.107433
+    },
+    {
+      "segment": "Couple Leisure",
+      "n_samples": 5262,
+      "feature": "ground_service_missing",
+      "coef": 0.083611,
+      "ci_low": -0.004706,
+      "ci_high": 0.150751
+    },
+    {
+      "segment": "Couple Leisure",
+      "n_samples": 5262,
+      "feature": "wifi_connectivity_missing",
+      "coef": -0.008648,
+      "ci_low": -0.056945,
+      "ci_high": 0.038208
+    },
+    {
+      "segment": "Couple Leisure",
+      "n_samples": 5262,
+      "feature": "value_for_money_missing",
+      "coef": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0
+    },
+    {
+      "segment": "Family Leisure",
+      "n_samples": 4350,
+      "feature": "seat_comfort",
+      "coef": 0.20159,
+      "ci_low": 0.13475,
+      "ci_high": 0.267867
+    },
+    {
+      "segment": "Family Leisure",
+      "n_samples": 4350,
+      "feature": "cabin_service",
+      "coef": 0.306108,
+      "ci_low": 0.232398,
+      "ci_high": 0.374296
+    },
+    {
+      "segment": "Family Leisure",
+      "n_samples": 4350,
+      "feature": "food_beverages",
+      "coef": 0.280747,
+      "ci_low": 0.204932,
+      "ci_high": 0.342828
+    },
+    {
+      "segment": "Family Leisure",
+      "n_samples": 4350,
+      "feature": "inflight_entertainment",
+      "coef": -0.014849,
+      "ci_low": -0.061088,
+      "ci_high": 0.042031
+    },
+    {
+      "segment": "Family Leisure",
+      "n_samples": 4350,
+      "feature": "ground_service",
+      "coef": 1.100966,
+      "ci_low": 0.989836,
+      "ci_high": 1.226619
+    },
+    {
+      "segment": "Family Leisure",
+      "n_samples": 4350,
+      "feature": "wifi_connectivity",
+      "coef": 0.031028,
+      "ci_low": -0.010157,
+      "ci_high": 0.074713
+    },
+    {
+      "segment": "Family Leisure",
+      "n_samples": 4350,
+      "feature": "value_for_money",
+      "coef": 1.480694,
+      "ci_low": 1.332064,
+      "ci_high": 1.617734
+    },
+    {
+      "segment": "Family Leisure",
+      "n_samples": 4350,
+      "feature": "seat_comfort_missing",
+      "coef": -0.005224,
+      "ci_low": -0.107463,
+      "ci_high": 0.103485
+    },
+    {
+      "segment": "Family Leisure",
+      "n_samples": 4350,
+      "feature": "cabin_service_missing",
+      "coef": -0.18985,
+      "ci_low": -0.307424,
+      "ci_high": -0.09064
+    },
+    {
+      "segment": "Family Leisure",
+      "n_samples": 4350,
+      "feature": "food_beverages_missing",
+      "coef": -0.054396,
+      "ci_low": -0.113604,
+      "ci_high": -0.012565
+    },
+    {
+      "segment": "Family Leisure",
+      "n_samples": 4350,
+      "feature": "inflight_entertainment_missing",
+      "coef": 0.041098,
+      "ci_low": -0.016363,
+      "ci_high": 0.097231
+    },
+    {
+      "segment": "Family Leisure",
+      "n_samples": 4350,
+      "feature": "ground_service_missing",
+      "coef": 0.063739,
+      "ci_low": -0.003228,
+      "ci_high": 0.129491
+    },
+    {
+      "segment": "Family Leisure",
+      "n_samples": 4350,
+      "feature": "wifi_connectivity_missing",
+      "coef": 0.033846,
+      "ci_low": -0.023281,
+      "ci_high": 0.100555
+    },
+    {
+      "segment": "Family Leisure",
+      "n_samples": 4350,
+      "feature": "value_for_money_missing",
+      "coef": -0.181151,
+      "ci_low": -0.203115,
+      "ci_high": 0.0
+    },
+    {
+      "segment": "Solo Leisure",
+      "n_samples": 7113,
+      "feature": "seat_comfort",
+      "coef": 0.328197,
+      "ci_low": 0.26955,
+      "ci_high": 0.380389
+    },
+    {
+      "segment": "Solo Leisure",
+      "n_samples": 7113,
+      "feature": "cabin_service",
+      "coef": 0.34113,
+      "ci_low": 0.285721,
+      "ci_high": 0.402182
+    },
+    {
+      "segment": "Solo Leisure",
+      "n_samples": 7113,
+      "feature": "food_beverages",
+      "coef": 0.285231,
+      "ci_low": 0.234091,
+      "ci_high": 0.337207
+    },
+    {
+      "segment": "Solo Leisure",
+      "n_samples": 7113,
+      "feature": "inflight_entertainment",
+      "coef": 0.067562,
+      "ci_low": 0.027894,
+      "ci_high": 0.101364
+    },
+    {
+      "segment": "Solo Leisure",
+      "n_samples": 7113,
+      "feature": "ground_service",
+      "coef": 0.938132,
+      "ci_low": 0.856749,
+      "ci_high": 1.009373
+    },
+    {
+      "segment": "Solo Leisure",
+      "n_samples": 7113,
+      "feature": "wifi_connectivity",
+      "coef": -0.01,
+      "ci_low": -0.04313,
+      "ci_high": 0.02736
+    },
+    {
+      "segment": "Solo Leisure",
+      "n_samples": 7113,
+      "feature": "value_for_money",
+      "coef": 1.485109,
+      "ci_low": 1.395285,
+      "ci_high": 1.571285
+    },
+    {
+      "segment": "Solo Leisure",
+      "n_samples": 7113,
+      "feature": "seat_comfort_missing",
+      "coef": -0.111751,
+      "ci_low": -0.224678,
+      "ci_high": 0.018273
+    },
+    {
+      "segment": "Solo Leisure",
+      "n_samples": 7113,
+      "feature": "cabin_service_missing",
+      "coef": -0.176546,
+      "ci_low": -0.315795,
+      "ci_high": -0.081193
+    },
+    {
+      "segment": "Solo Leisure",
+      "n_samples": 7113,
+      "feature": "food_beverages_missing",
+      "coef": -0.019121,
+      "ci_low": -0.062359,
+      "ci_high": 0.027032
+    },
+    {
+      "segment": "Solo Leisure",
+      "n_samples": 7113,
+      "feature": "inflight_entertainment_missing",
+      "coef": 0.078202,
+      "ci_low": 0.031944,
+      "ci_high": 0.114502
+    },
+    {
+      "segment": "Solo Leisure",
+      "n_samples": 7113,
+      "feature": "ground_service_missing",
+      "coef": 0.088564,
+      "ci_low": 0.027317,
+      "ci_high": 0.161752
+    },
+    {
+      "segment": "Solo Leisure",
+      "n_samples": 7113,
+      "feature": "wifi_connectivity_missing",
+      "coef": -0.050132,
+      "ci_low": -0.088165,
+      "ci_high": -0.010644
+    },
+    {
+      "segment": "Solo Leisure",
+      "n_samples": 7113,
+      "feature": "value_for_money_missing",
+      "coef": 0.538891,
+      "ci_low": -0.214252,
+      "ci_high": 1.279376
+    }
+  ],
+  "task2_segment_spread": [
+    {
+      "grouping": "cabin_type",
+      "target": "recommended",
+      "mean spread of weight share across segments": 0.061663,
+      "same, leaving out First Class": 0.052248
+    },
+    {
+      "grouping": "cabin_type",
+      "target": "overall_rating_repaired",
+      "mean spread of weight share across segments": 0.045129,
+      "same, leaving out First Class": 0.037426
+    },
+    {
+      "grouping": "traveller_type",
+      "target": "recommended",
+      "mean spread of weight share across segments": 0.035433,
+      "same, leaving out First Class": 0.035433
+    },
+    {
+      "grouping": "traveller_type",
+      "target": "overall_rating_repaired",
+      "mean spread of weight share across segments": 0.03285,
+      "same, leaving out First Class": 0.03285
+    }
+  ],
+  "task2_contrasts": [
+    {
+      "target": "recommended",
+      "contrast": "Business Class − Economy Class",
+      "feature": "seat_comfort",
+      "mean_difference": 0.179413,
+      "ci_low": -0.095502,
+      "ci_high": 0.539457,
+      "excludes_zero": false
+    },
+    {
+      "target": "recommended",
+      "contrast": "Business Class − Economy Class",
+      "feature": "cabin_service",
+      "mean_difference": 0.300616,
+      "ci_low": -0.028049,
+      "ci_high": 0.601061,
+      "excludes_zero": false
+    },
+    {
+      "target": "recommended",
+      "contrast": "Business Class − Economy Class",
+      "feature": "food_beverages",
+      "mean_difference": -0.311346,
+      "ci_low": -0.58907,
+      "ci_high": 0.016234,
+      "excludes_zero": false
+    },
+    {
+      "target": "recommended",
+      "contrast": "Business Class − Economy Class",
+      "feature": "inflight_entertainment",
+      "mean_difference": 0.021456,
+      "ci_low": -0.259733,
+      "ci_high": 0.344325,
+      "excludes_zero": false
+    },
+    {
+      "target": "recommended",
+      "contrast": "Business Class − Economy Class",
+      "feature": "ground_service",
+      "mean_difference": -0.454914,
+      "ci_low": -0.729652,
+      "ci_high": -0.118009,
+      "excludes_zero": true
+    },
+    {
+      "target": "recommended",
+      "contrast": "Business Class − Economy Class",
+      "feature": "wifi_connectivity",
+      "mean_difference": 0.278316,
+      "ci_low": 0.042186,
+      "ci_high": 0.522678,
+      "excludes_zero": true
+    },
+    {
+      "target": "recommended",
+      "contrast": "Business Class − Economy Class",
+      "feature": "value_for_money",
+      "mean_difference": -0.060452,
+      "ci_low": -0.362629,
+      "ci_high": 0.269941,
+      "excludes_zero": false
+    },
+    {
+      "target": "recommended",
+      "contrast": "Business trip − Leisure trip",
+      "feature": "seat_comfort",
+      "mean_difference": 0.132439,
+      "ci_low": -0.179532,
+      "ci_high": 0.449013,
+      "excludes_zero": false
+    },
+    {
+      "target": "recommended",
+      "contrast": "Business trip − Leisure trip",
+      "feature": "cabin_service",
+      "mean_difference": 0.195469,
+      "ci_low": -0.121084,
+      "ci_high": 0.551286,
+      "excludes_zero": false
+    },
+    {
+      "target": "recommended",
+      "contrast": "Business trip − Leisure trip",
+      "feature": "food_beverages",
+      "mean_difference": -0.033819,
+      "ci_low": -0.315958,
+      "ci_high": 0.298088,
+      "excludes_zero": false
+    },
+    {
+      "target": "recommended",
+      "contrast": "Business trip − Leisure trip",
+      "feature": "inflight_entertainment",
+      "mean_difference": 0.015971,
+      "ci_low": -0.227511,
+      "ci_high": 0.273561,
+      "excludes_zero": false
+    },
+    {
+      "target": "recommended",
+      "contrast": "Business trip − Leisure trip",
+      "feature": "ground_service",
+      "mean_difference": -0.262933,
+      "ci_low": -0.554119,
+      "ci_high": 0.035394,
+      "excludes_zero": false
+    },
+    {
+      "target": "recommended",
+      "contrast": "Business trip − Leisure trip",
+      "feature": "wifi_connectivity",
+      "mean_difference": 0.081308,
+      "ci_low": -0.158049,
+      "ci_high": 0.308835,
+      "excludes_zero": false
+    },
+    {
+      "target": "recommended",
+      "contrast": "Business trip − Leisure trip",
+      "feature": "value_for_money",
+      "mean_difference": 0.128267,
+      "ci_low": -0.199592,
+      "ci_high": 0.475669,
+      "excludes_zero": false
+    },
+    {
+      "target": "overall_rating_repaired",
+      "contrast": "Business Class − Economy Class",
+      "feature": "seat_comfort",
+      "mean_difference": 0.077041,
+      "ci_low": -0.010335,
+      "ci_high": 0.164837,
+      "excludes_zero": false
+    },
+    {
+      "target": "overall_rating_repaired",
+      "contrast": "Business Class − Economy Class",
+      "feature": "cabin_service",
+      "mean_difference": 0.207782,
+      "ci_low": 0.08186,
+      "ci_high": 0.331101,
+      "excludes_zero": true
+    },
+    {
+      "target": "overall_rating_repaired",
+      "contrast": "Business Class − Economy Class",
+      "feature": "food_beverages",
+      "mean_difference": 0.0213,
+      "ci_low": -0.075664,
+      "ci_high": 0.127222,
+      "excludes_zero": false
+    },
+    {
+      "target": "overall_rating_repaired",
+      "contrast": "Business Class − Economy Class",
+      "feature": "inflight_entertainment",
+      "mean_difference": 0.035827,
+      "ci_low": -0.045726,
+      "ci_high": 0.103978,
+      "excludes_zero": false
+    },
+    {
+      "target": "overall_rating_repaired",
+      "contrast": "Business Class − Economy Class",
+      "feature": "ground_service",
+      "mean_difference": -0.213582,
+      "ci_low": -0.324328,
+      "ci_high": -0.109583,
+      "excludes_zero": true
+    },
+    {
+      "target": "overall_rating_repaired",
+      "contrast": "Business Class − Economy Class",
+      "feature": "wifi_connectivity",
+      "mean_difference": 0.07301,
+      "ci_low": 0.016237,
+      "ci_high": 0.133434,
+      "excludes_zero": true
+    },
+    {
+      "target": "overall_rating_repaired",
+      "contrast": "Business Class − Economy Class",
+      "feature": "value_for_money",
+      "mean_difference": -0.166224,
+      "ci_low": -0.305752,
+      "ci_high": -0.028826,
+      "excludes_zero": true
+    },
+    {
+      "target": "overall_rating_repaired",
+      "contrast": "Business trip − Leisure trip",
+      "feature": "seat_comfort",
+      "mean_difference": 0.03891,
+      "ci_low": -0.050579,
+      "ci_high": 0.139313,
+      "excludes_zero": false
+    },
+    {
+      "target": "overall_rating_repaired",
+      "contrast": "Business trip − Leisure trip",
+      "feature": "cabin_service",
+      "mean_difference": 0.054444,
+      "ci_low": -0.030674,
+      "ci_high": 0.145565,
+      "excludes_zero": false
+    },
+    {
+      "target": "overall_rating_repaired",
+      "contrast": "Business trip − Leisure trip",
+      "feature": "food_beverages",
+      "mean_difference": 0.035883,
+      "ci_low": -0.060625,
+      "ci_high": 0.126367,
+      "excludes_zero": false
+    },
+    {
+      "target": "overall_rating_repaired",
+      "contrast": "Business trip − Leisure trip",
+      "feature": "inflight_entertainment",
+      "mean_difference": 0.020446,
+      "ci_low": -0.054711,
+      "ci_high": 0.093337,
+      "excludes_zero": false
+    },
+    {
+      "target": "overall_rating_repaired",
+      "contrast": "Business trip − Leisure trip",
+      "feature": "ground_service",
+      "mean_difference": -0.232033,
+      "ci_low": -0.356765,
+      "ci_high": -0.109107,
+      "excludes_zero": true
+    },
+    {
+      "target": "overall_rating_repaired",
+      "contrast": "Business trip − Leisure trip",
+      "feature": "wifi_connectivity",
+      "mean_difference": 0.01531,
+      "ci_low": -0.047302,
+      "ci_high": 0.074225,
+      "excludes_zero": false
+    },
+    {
+      "target": "overall_rating_repaired",
+      "contrast": "Business trip − Leisure trip",
+      "feature": "value_for_money",
+      "mean_difference": 0.042986,
+      "ci_low": -0.0906,
+      "ci_high": 0.180132,
+      "excludes_zero": false
+    }
+  ],
+  "task2_rating_target_sensitivity": {
+    "as stored (10 saved as 1)": {
+      "seat_comfort": -0.108031,
+      "cabin_service": 0.336748,
+      "food_beverages": -0.144801,
+      "inflight_entertainment": -0.057676,
+      "ground_service": 0.26269,
+      "wifi_connectivity": -0.125916,
+      "value_for_money": 1.469172
+    },
+    "repaired": {
+      "seat_comfort": 0.211576,
+      "cabin_service": 0.309749,
+      "food_beverages": 0.247402,
+      "inflight_entertainment": 0.040001,
+      "ground_service": 0.693754,
+      "wifi_connectivity": -0.016708,
+      "value_for_money": 1.984748
+    }
+  },
+  "disagreement": {
+    "counts": {
+      "high ratings, recommended": 4387,
+      "high ratings, not recommended": 68,
+      "low ratings, not recommended": 8983,
+      "low ratings, recommended": 62,
+      "middling ratings": 5360,
+      "too few sub-ratings": 4184
+    },
+    "high_not_recommended_share": 0.015264,
+    "low_recommended_share": 0.006855,
+    "n_high": 4455,
+    "n_low": 9045,
+    "lexicon_rates": [
+      {
+        "pattern": "high ratings, recommended",
+        "n_reviews": 4387,
+        "lex_delay_cancel": 0.269432,
+        "lex_baggage": 0.227946,
+        "lex_seat_legroom": 0.150672,
+        "lex_crew_service": 0.447458,
+        "lex_fees_refund": 0.054479
+      },
+      {
+        "pattern": "high ratings, not recommended",
+        "n_reviews": 68,
+        "lex_delay_cancel": 0.514706,
+        "lex_baggage": 0.294118,
+        "lex_seat_legroom": 0.117647,
+        "lex_crew_service": 0.176471,
+        "lex_fees_refund": 0.147059
+      },
+      {
+        "pattern": "low ratings, not recommended",
+        "n_reviews": 8983,
+        "lex_delay_cancel": 0.6293,
+        "lex_baggage": 0.378047,
+        "lex_seat_legroom": 0.095402,
+        "lex_crew_service": 0.175665,
+        "lex_fees_refund": 0.233552
+      },
+      {
+        "pattern": "low ratings, recommended",
+        "n_reviews": 62,
+        "lex_delay_cancel": 0.33871,
+        "lex_baggage": 0.258065,
+        "lex_seat_legroom": 0.177419,
+        "lex_crew_service": 0.33871,
+        "lex_fees_refund": 0.096774
+      }
+    ]
+  },
+  "hybrid_accuracy_by_pattern": [
+    {
+      "pattern": "high ratings, recommended",
+      "test reviews": 863,
+      "hybrid accuracy": 0.950174
+    },
+    {
+      "pattern": "high ratings, not recommended",
+      "test reviews": 12,
+      "hybrid accuracy": 0.416667
+    },
+    {
+      "pattern": "low ratings, not recommended",
+      "test reviews": 1808,
+      "hybrid accuracy": 0.985619
+    },
+    {
+      "pattern": "low ratings, recommended",
+      "test reviews": 14,
+      "hybrid accuracy": 0.142857
+    },
+    {
+      "pattern": "middling ratings",
+      "test reviews": 1075,
+      "hybrid accuracy": 0.827907
+    },
+    {
+      "pattern": "too few sub-ratings",
+      "test reviews": 837,
+      "hybrid accuracy": 0.962963
+    }
+  ],
+  "errors_by_length": [
+    {
+      "word-count quartile": "shortest",
+      "reviews": 1162,
+      "positive_rate": 0.483649,
+      "error_rate": 0.061102,
+      "false_pos_rate (among actual 0)": 0.045,
+      "false_neg_rate (among actual 1)": 0.078292
+    },
+    {
+      "word-count quartile": "2nd",
+      "reviews": 1144,
+      "positive_rate": 0.366259,
+      "error_rate": 0.065559,
+      "false_pos_rate (among actual 0)": 0.044138,
+      "false_neg_rate (among actual 1)": 0.102625
+    },
+    {
+      "word-count quartile": "3rd",
+      "reviews": 1160,
+      "positive_rate": 0.285345,
+      "error_rate": 0.053448,
+      "false_pos_rate (among actual 0)": 0.041013,
+      "false_neg_rate (among actual 1)": 0.084592
+    },
+    {
+      "word-count quartile": "longest",
+      "reviews": 1143,
+      "positive_rate": 0.216098,
+      "error_rate": 0.08399,
+      "false_pos_rate (among actual 0)": 0.044643,
+      "false_neg_rate (among actual 1)": 0.226721
+    }
+  ],
+  "errors_by_era": [
+    {
+      "era": "2002–2008",
+      "reviews": 162,
+      "positive_rate": 0.061728,
+      "error_rate": 0.018519,
+      "false_pos_rate (among actual 0)": 0.006579,
+      "false_neg_rate (among actual 1)": 0.2
+    },
+    {
+      "era": "2009–2015",
+      "reviews": 718,
+      "positive_rate": 0.564067,
+      "error_rate": 0.082173,
+      "false_pos_rate (among actual 0)": 0.095847,
+      "false_neg_rate (among actual 1)": 0.071605
+    },
+    {
+      "era": "2016–2019",
+      "reviews": 1363,
+      "positive_rate": 0.400587,
+      "error_rate": 0.09391,
+      "false_pos_rate (among actual 0)": 0.079559,
+      "false_neg_rate (among actual 1)": 0.115385
+    },
+    {
+      "era": "2020–2023",
+      "reviews": 2366,
+      "positive_rate": 0.252747,
+      "error_rate": 0.048183,
+      "false_pos_rate (among actual 0)": 0.020928,
+      "false_neg_rate (among actual 1)": 0.128763
+    }
+  ],
+  "errors_by_rating_band": [
+    {
+      "repaired overall rating": "1–2",
+      "reviews": 2335,
+      "positive_rate": 0.002998,
+      "error_rate": 0.017559,
+      "share of all errors": 0.134868
+    },
+    {
+      "repaired overall rating": "3–4",
+      "reviews": 423,
+      "positive_rate": 0.070922,
+      "error_rate": 0.156028,
+      "share of all errors": 0.217105
+    },
+    {
+      "repaired overall rating": "5–7",
+      "reviews": 556,
+      "positive_rate": 0.696043,
+      "error_rate": 0.239209,
+      "share of all errors": 0.4375
+    },
+    {
+      "repaired overall rating": "8–10",
+      "reviews": 1144,
+      "positive_rate": 0.991259,
+      "error_rate": 0.055944,
+      "share of all errors": 0.210526
+    }
+  ],
+  "errors_by_pattern": [
+    {
+      "sub-rating pattern": "high ratings, not recommended",
+      "reviews": 12,
+      "positive_rate": 0.0,
+      "error_rate": 0.583333,
+      "share of all errors": 0.023026
+    },
+    {
+      "sub-rating pattern": "high ratings, recommended",
+      "reviews": 863,
+      "positive_rate": 1.0,
+      "error_rate": 0.049826,
+      "share of all errors": 0.141447
+    },
+    {
+      "sub-rating pattern": "low ratings, not recommended",
+      "reviews": 1808,
+      "positive_rate": 0.0,
+      "error_rate": 0.014381,
+      "share of all errors": 0.085526
+    },
+    {
+      "sub-rating pattern": "low ratings, recommended",
+      "reviews": 14,
+      "positive_rate": 1.0,
+      "error_rate": 0.857143,
+      "share of all errors": 0.039474
+    },
+    {
+      "sub-rating pattern": "middling ratings",
+      "reviews": 1075,
+      "positive_rate": 0.450233,
+      "error_rate": 0.172093,
+      "share of all errors": 0.608553
+    },
+    {
+      "sub-rating pattern": "too few sub-ratings",
+      "reviews": 837,
+      "positive_rate": 0.236559,
+      "error_rate": 0.037037,
+      "share of all errors": 0.101974
+    }
+  ],
+  "repair_text_check": [
+    {
+      "test reviews": "stored '1', recommended (repaired to 10)",
+      "n": 440,
+      "median text-only P(recommend)": 0.971349,
+      "share below 0.5": 0.061364
+    },
+    {
+      "test reviews": "stored '9', recommended",
+      "n": 343,
+      "median text-only P(recommend)": 0.965331,
+      "share below 0.5": 0.061224
+    }
+  ],
+  "stratified_hybrid_errors": {
+    "false_positives": 133,
+    "false_negatives": 171,
+    "n": 4609
+  }
+}
