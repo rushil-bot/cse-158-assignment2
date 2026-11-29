@@ -1,6 +1,6 @@
 # CSE 158 / 258 Assignment 2 — What Actually Drives Airline Recommendations?
 
-> **Predictive Modeling & Aspect-Driven Recommendation Analysis on Skytrax Airline Reviews**
+> **Predictive Modeling & Aspect-Driven Recommendation Analysis on Kaggle Airline Reviews (`juhibhojani/airline-reviews`)**
 
 This repository contains the project scaffold, documentation, and starter boilerplate for **CSE 158/258 Assignment 2** (Group Project, up to 4 members). Everything is structured so you can immediately create GitHub Issues for your team, download the dataset into `dataset/`, iterate in `src/` and `notebooks/workbook.ipynb`, and export a clean `workbook.html` + ~20-minute presentation.
 
@@ -8,65 +8,72 @@ This repository contains the project scaffold, documentation, and starter boiler
 
 ## 1. Problem Overview & Research Questions
 
-Passengers leave thousands of detailed reviews on **Skytrax (`airlinequality.com`)**, scoring airlines across multiple service dimensions (`seat_comfort`, `cabin_service`, `food_beverages`, `inflight_entertainment`, `ground_service`, `value_for_money`) alongside free-text reviews, flight metadata (`airline`, `cabin_type`, `traveller_type`, `route`, `aircraft`), an `overall` rating (1–10), and a final binary `recommended` decision (`yes` / `no`).
+Passengers left thousands of detailed reviews on **[airlinequality.com](https://airlinequality.com)** (Skytrax), captured in the Kaggle **[Airline Reviews](https://www.kaggle.com/datasets/juhibhojani/airline-reviews)** dataset (`Airline_review.csv`: **23,171 raw rows / 23,049 deduplicated rows**, **497 airlines**, **2002–2023**). Each review scores airlines across **7 service dimensions** (`seat_comfort`, `cabin_service`, `food_beverages`, `inflight_entertainment`, `ground_service`, `wifi_connectivity`, `value_for_money`) alongside free-text reviews, flight metadata (`airline`, `cabin_type`, `traveller_type`, `route`, `aircraft`, `verified`), an `Overall_Rating` (`1–9`, or `'n'` when missing), and a final binary `Recommended` decision (`yes` / `no`).
 
 ### Core Predictive Tasks
 We frame two complementary predictive tasks (with strict **zero-leakage** separation):
 
-1. **Primary Task — Zero-Leakage Recommendation Prediction (`recommended` $\in \{0, 1\}$):**
-   * **Goal:** Predict whether a passenger recommends the airline using **only** information available from their flight context (`airline`, `cabin_type`, `traveller_type`, `route`, `aircraft`, `date`) and their **review text** (`header` + `review_body`)—*excluding* `overall` rating and numeric sub-ratings to avoid label leakage.
+1. **Primary Task — Zero-Leakage Recommendation Prediction (`recommended` $\in \{0, 1\}$, 33.8% positive):**
+   * **Goal:** Predict whether a passenger recommends the airline using **only** information available from their flight context (`airline`, `cabin_type`, `traveller_type`, `route`, `aircraft`, `verified`, `date`) and their **review text** (`Review_Title` + `Review`)—*excluding* `Overall_Rating` and the 7 numeric sub-ratings to avoid label leakage.
    * **Why it matters:** Tests how well NLP representations (TF-IDF, n-grams, sentiment/aspect lexicons, or pretrained embeddings) + user/item context biases capture true recommendation intent compared to metadata-only or latent-factor baselines.
 
-2. **Secondary Task — Sub-Rating Driver & Segment Shift Analysis (and `overall` Rating Regression):**
-   * **Goal:** Quantify how much each service sub-rating (`seat_comfort`, `cabin_service`, `food_beverages`, `inflight_entertainment`, `ground_service`, `value_for_money`) drives `recommended` and `overall` rating—and how those weights shift across **Cabin Type** (Economy vs. Business/First) and **Traveller Type** (Business vs. Solo Leisure vs. Family Leisure), plus whether **text residuals** capture pain points (e.g., delays, lost baggage, hidden fees) missed by numeric sub-ratings.
+2. **Secondary Task — Sub-Rating Driver & Segment Shift Analysis (and `overall_rating` Regression):**
+   * **Goal:** Quantify how much each of the **7 service sub-ratings** (`seat_comfort`, `cabin_service`, `food_beverages`, `inflight_entertainment`, `ground_service`, `wifi_connectivity`, `value_for_money`) drives `recommended` and `overall_rating`—and how those weights shift across **Cabin Type** (`Economy Class` vs. `Business Class` / `First Class` / `Premium Economy`) and **Traveller Type** (`Business` vs. `Solo Leisure` / `Couple Leisure` / `Family Leisure`), plus whether **text residuals** capture pain points (e.g., delays, lost baggage, hidden fees) missed by numeric sub-ratings.
    * **Why it matters:** Gives clear, actionable interpretability and "above-and-beyond" error analysis for a **5/5** rubric score.
 
 ---
 
-## 2. Dataset Setup (Skytrax Airline Reviews)
+## 2. Dataset Setup (`juhibhojani/airline-reviews`)
 
-> **Team Prerequisite (Every Member):** Raw data files (`dataset/*.csv`, `dataset/*.zip`) are excluded by `.gitignore`, so **each team member must download the dataset locally** before working on any issue. Make sure everyone on the team uses the **exact same CSV file** pinned in Story 1 so all metrics and train/val/test splits match.
+* **Canonical Dataset URL:** [https://www.kaggle.com/datasets/juhibhojani/airline-reviews](https://www.kaggle.com/datasets/juhibhojani/airline-reviews)
+* **Archive / File:** `airlinereviews.zip` → `Airline_review.csv` (`23,171` raw rows, `20` columns; `23,049` rows after deduplication across `497` airlines, `2002-01-06` to `2023-07-27`).
+
+> **Team Prerequisite (Every Member):** Raw data files (`dataset/*.csv`, `dataset/*.zip`) are excluded by `.gitignore`, so **each team member must download the dataset locally** before working on any issue so everyone evaluates on the exact same splits.
 
 ### Step-by-Step Download Instructions
-1. **Get the CSV:**
-   - **Option A (Kaggle Web UI):** Go to [kaggle.com/datasets](https://www.kaggle.com/datasets) and search for the team's chosen Skytrax dataset (e.g., *"Skytrax Airline Reviews"* or *"Airline Reviews"* containing review text, `recommended`, `overall_rating`, and the 6 sub-ratings). Click **Download**, unzip the archive if needed, and verify it is a single `.csv` file.
-   - **Option B (Kaggle CLI, optional):** Once the team pins a dataset slug, run:
+1. **Download from Kaggle:**
+   - **Option A (Kaggle Web UI — easiest):**
+     1. Visit [https://www.kaggle.com/datasets/juhibhojani/airline-reviews](https://www.kaggle.com/datasets/juhibhojani/airline-reviews).
+     2. Click **Download** to get `airlinereviews.zip` (or `archive.zip`).
+     3. Place the `.zip` (or unzip `Airline_review.csv`) directly inside `assignment2/dataset/`. *(Note: `find_dataset_csv()` in `src/data_loader.py` reads either `*.csv` or a single-CSV `*.zip` automatically, though unzipping `Airline_review.csv` into `dataset/` is fastest.)*
+   - **Option B (Kaggle CLI):**
      ```bash
-     kaggle datasets download -d <owner/dataset-slug> -p dataset --unzip
+     kaggle datasets download -d juhibhojani/airline-reviews -p dataset --unzip
      ```
-   - **Option C (Team Mirror):** Download the pinned CSV from your team's shared Google Drive link (useful if a teammate already verified the exact Kaggle version).
-2. **Place it in `dataset/`:**
-   - Move/rename the file to `dataset/skytrax_reviews.csv` (note: `find_dataset_csv()` in `src/data_loader.py` automatically picks the first sorted `*.csv` inside `dataset/`, so keep only the canonical CSV in `dataset/`).
-3. **Verify locally (after installing dependencies in Section 5):**
+2. **Verify locally (after installing dependencies in Section 5):**
    ```bash
    python scripts/run_smoke_test.py
    ```
-   Confirm the output begins with `[Data] Found real dataset: ...` (and **not** `Using synthetic Skytrax reviews`).
+   Confirm the output begins with `[Data] Found real dataset: ... Airline_review.csv` (and **not** `Using synthetic Skytrax reviews`), with `Rows: 23049 | Positive rate (recommended=1): 0.338`.
 
-### Expected Schema & Column Mapping
-Different Kaggle mirrors of Skytrax use slightly different column headers. `src/data_loader.py` standardizes common variations into:
+### Canonical Schema & Observed Column Mapping (`Airline_review.csv`)
+`src/data_loader.py` maps the 20 raw columns from `Airline_review.csv` into standardized names:
 
-| Standard Column | Typical Raw Variants | Type | Role |
+| Standard Column | Raw Column in `Airline_review.csv` | Type / Notes | Role |
 |---|---|---|---|
-| `airline` | `airline`, `airline_name`, `Airline Name` | Categorical | Item / Provider |
-| `review_title` | `header`, `title`, `Review_Title` | Text | Input feature |
-| `review_text` | `content`, `review`, `customer_review`, `Review` | Text | Input feature |
-| `traveller_type` | `type_of_traveller`, `Type Of Traveller` | Categorical | Segment / Context |
-| `cabin_type` | `seat_type`, `cabin_flown`, `Seat Type`, `Cabin` | Categorical | Segment / Context |
-| `route` | `route`, `Route` | Categorical | Item / Route context |
-| `aircraft` | `aircraft`, `Aircraft` | Categorical | Context |
-| `date_flown` / `date` | `date_flown`, `date`, `Date Flown`, `Review Date` | Date/Time | Temporal split & drift |
-| `seat_comfort` | `seat_comfort`, `Seat Comfort` | Numeric (1–5) | Sub-rating (Task 2 only!) |
-| `cabin_service` | `cabin_staff_service`, `Cabin Staff Service` | Numeric (1–5) | Sub-rating (Task 2 only!) |
-| `food_beverages` | `food_beverages`, `Food & Beverages` | Numeric (1–5) | Sub-rating (Task 2 only!) |
-| `inflight_entertainment` | `inflight_entertainment`, `Inflight Entertainment` | Numeric (1–5) | Sub-rating (Task 2 only!) |
-| `ground_service` | `ground_service`, `Ground Service` | Numeric (1–5) | Sub-rating (Task 2 only!) |
-| `value_for_money` | `value_for_money`, `Value For Money` | Numeric (1–5) | Sub-rating (Task 2 only!) |
-| `overall_rating` | `overall_rating`, `overall`, `Overall_Rating` | Numeric (1–10) | Target (Task 2) / Leak in Task 1 |
-| `recommended` | `recommended`, `Recommended` (`yes`/`no`, `1`/`0`) | Binary (`0`/`1`) | **Primary Target (Task 1)** |
+| `airline` | `Airline Name` | Categorical (`497` unique) | Item / Provider |
+| `review_title` | `Review_Title` | Text | Input feature |
+| `review_text` | `Review` | Text | Input feature |
+| `verified` | `Verified` | `verified` (12,319) / `not_verified` (10,730) | Context feature |
+| `traveller_type` | `Type Of Traveller` | Categorical (5 buckets incl. `Unknown`) | Segment / Context |
+| `cabin_type` | `Seat Type` | Categorical (5 buckets incl. `Unknown`) | Segment / Context |
+| `route` | `Route` | Categorical | Item / Route context |
+| `aircraft` | `Aircraft` | Categorical | Context |
+| `date_parsed` / `year` | `Review Date` | Parsed Date (`2002-01-06` to `2023-07-27`, 0 NaT) | Temporal split & drift |
+| `seat_comfort` | `Seat Comfort` | Numeric 1–5 (`17.5%` missing) | Sub-rating (Task 2 only!) |
+| `cabin_service` | `Cabin Staff Service` | Numeric 1–5 (`18.0%` missing) | Sub-rating (Task 2 only!) |
+| `food_beverages` | `Food & Beverages` | Numeric 1–5 (`37.1%` missing) | Sub-rating (Task 2 only!) |
+| `inflight_entertainment` | `Inflight Entertainment` | Numeric 1–5 (`53.0%` missing) | Sub-rating (Task 2 only!) |
+| `ground_service` | `Ground Service` | Numeric 1–5 (`20.3%` missing) | Sub-rating (Task 2 only!) |
+| `wifi_connectivity` | `Wifi & Connectivity` | Numeric 1–5 (`74.3%` missing) | Sub-rating (Task 2 only!) |
+| `value_for_money` | `Value For Money` | Numeric 1–5 (`4.2%` missing) | Sub-rating (Task 2 only!) |
+| `overall_rating` | `Overall_Rating` | Numeric `1–9` (`22,301` valid, `748` `'n'` → NaN) | Target (Task 2) / Leak in Task 1 |
+| `recommended` | `Recommended` | Binary (`yes`→`1`: 7,799; `no`→`0`: 15,250) | **Primary Target (Task 1)** |
+
+*(Raw columns `Unnamed: 0` and `Date Flown` are omitted from canonical model features; `Review Date` is used for `date_parsed` because it has 0 missing values, whereas `Date Flown` has 3,754 missing values.)*
 
 > **CRITICAL ANTI-LEAKAGE RULE:**
-> Never include `overall_rating` or any numeric sub-ratings as input features when evaluating **Task 1 (Text + Metadata → `recommended`)**, because users assign those scores simultaneously at review time. Keep Task 1 (predictive text/context) and Task 2 (diagnostic sub-rating driver analysis) strictly separated in code, tables, and slides!
+> Never include `overall_rating` or any of the 7 numeric sub-ratings as input features when evaluating **Task 1 (Text + Metadata → `recommended`)**, because users assign those scores simultaneously at review time. Keep Task 1 (predictive text/context) and Task 2 (diagnostic sub-rating driver analysis) strictly separated in code, tables, and slides!
 
 ---
 
@@ -218,13 +225,12 @@ To keep git history clean across all team members, follow **Conventional Commits
 Copy or tell your coding agent in this repo to turn these into GitHub Issues for a 3–4 person team over 2–3 days:
 
 ### Milestone 1 (Day 1 Morning): Canonical Data Spec & EDA
-*(Prerequisite before starting issues: every teammate clones the repo, installs `requirements.txt`, and downloads the pinned CSV into `dataset/` per Section 2.)*
-* **Issue #1 — Canonical Dataset Selection, Schema Audit & Split Specification (`src/data_loader.py`, `README.md`)** *(1–2 owners)*
-  * Pin the exact Kaggle Skytrax CSV version for the team (documenting source URL, raw row count, and target filename in `README.md` / the issue).
-  * Audit `load_skytrax_dataset()` on the real CSV: confirm column alias mapping, `"Trip Verified |"` prefix scrubbing into `verified`, deduplication keys, and `date_parsed` coverage.
-  * Lock down canonical `stratified` and `temporal` splits in `make_splits()` (zero cross-split duplicate leakage and strict exclusion of `overall_rating` + `SUBRATING_COLS` from Task 1) so all downstream stories evaluate on identical splits.
+*(Prerequisite before starting issues: every teammate clones the repo, installs `requirements.txt`, and downloads `juhibhojani/airline-reviews` into `dataset/` per Section 2.)*
+* **Issue #1 — Dataset Audit & Canonical Split Locking (`src/data_loader.py`)** *(1–2 owners)*
+  * Verify `load_skytrax_dataset()` on `dataset/Airline_review.csv` (`23,171` raw / `23,049` deduplicated rows, `0` missing `date_parsed` values, `Overall_Rating` `'n'` → `NaN`).
+  * Lock down canonical `stratified` (`14,981` / `3,458` / `4,610`) and `temporal` (`14,982` / `3,457` / `4,610`) splits in `make_splits()` (zero cross-split duplicate leakage and strict exclusion of `overall_rating` + `SUBRATING_COLS` from Task 1) so all downstream stories evaluate on identical splits.
 * **Issue #2 — Exploratory Data Analysis & Visuals (`notebooks/workbook.ipynb`, `figures/`)**
-  * Generate summary tables & plots: recommendation rate by airline (top/bottom 15), by `cabin_type`, by `traveller_type`, review length distributions, missing sub-rating patterns, and year-over-year trends (e.g., pre/during/post-2020).
+  * Generate summary tables & plots: recommendation rate by airline (top/bottom 15 among airlines with $\ge 30$ reviews), by `cabin_type`, by `traveller_type`, review length distributions, sub-rating missingness (`wifi_connectivity` 74.3%, `inflight_entertainment` 53.0%, etc.), and year-over-year recommendation drift (`2002–2023`, noting the drop from 33.8% overall to 23.9% in the newest temporal test split).
 
 ### Milestone 2 (Day 1 Afternoon – Day 2): Modeling & Baselines
 * **Issue #3 — CSE 158/258 Baselines (`src/baselines.py`)**
@@ -233,7 +239,7 @@ Copy or tell your coding agent in this repo to turn these into GitHub Issues for
   * Implement: (1) Regularized Latent Factor / Matrix Factorization model for `(airline, traveller_segment)` / `(airline, route)` rating & recommendation prediction, and (2) Hybrid Metadata + TF-IDF + Aviation Domain Lexicon model (delays, baggage, legroom, customer service, fees).
   * *(Optional Stretch)* Issue #4b: Pretrained Sentence-Transformer / LightGBM comparison.
 * **Issue #5 — Sub-Rating Driver & Segment Shift Analysis (`src/models.py`, `src/evaluate.py`)**
-  * Quantify feature importance / standardized coefficients of the 6 sub-ratings on `recommended` and `overall_rating`, comparing **Business vs. Economy** and **Business vs. Leisure** travelers, plus text-residual error analysis (when do 4–5 star sub-ratings still result in `recommended=0`, or vice versa?).
+  * Quantify feature importance / standardized coefficients of the 7 sub-ratings (`seat_comfort`, `cabin_service`, `food_beverages`, `inflight_entertainment`, `ground_service`, `wifi_connectivity`, `value_for_money`) on `recommended` and `overall_rating`, comparing **Business vs. Economy** and **Business vs. Leisure** travelers, plus text-residual error analysis (when do 4–5 star sub-ratings still result in `recommended=0`, or vice versa?).
 
 ### Milestone 3 (Day 2 Evening – Day 3): Evaluation, Related Work, Notebook & Video
 * **Issue #6 — Comprehensive Evaluation & Error Analysis (`src/evaluate.py`, `figures/`)**

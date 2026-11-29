@@ -16,6 +16,7 @@ SUBRATING_COLS: List[str] = [
     "food_beverages",
     "inflight_entertainment",
     "ground_service",
+    "wifi_connectivity",
     "value_for_money",
 ]
 
@@ -63,6 +64,12 @@ COLUMN_ALIASES: Dict[str, List[str]] = {
         "entertainment",
     ],
     "ground_service": ["ground_service", "ground service"],
+    "wifi_connectivity": [
+        "wifi_connectivity",
+        "wifi_&_connectivity",
+        "wifi & connectivity",
+        "wifi and connectivity",
+    ],
     "value_for_money": ["value_for_money", "value for money"],
     "overall_rating": ["overall_rating", "overall", "overall rating", "rating"],
     "recommended": ["recommended", "recommend"],
@@ -76,7 +83,7 @@ _VERIFIED_PREFIX_RE = re.compile(
 
 
 def _normalize_col_name(col: str) -> str:
-    return re.sub(r"\s+", " ", col.strip().lower()).replace("-", "_")
+    return re.sub(r"[\s-]+", "_", col.strip().lower())
 
 
 def _parse_recommended(series: pd.Series) -> pd.Series:
@@ -128,12 +135,15 @@ def _extract_verified_and_clean_text(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def find_dataset_csv(dataset_dir: str | Path = "dataset") -> Optional[Path]:
-    """Return the first CSV file found in dataset_dir, or None."""
+    """Return the first CSV (or single-CSV ZIP) file found in dataset_dir, or None."""
     path = Path(dataset_dir)
     if not path.exists():
         return None
     csv_files = sorted(path.glob("*.csv"))
-    return csv_files[0] if csv_files else None
+    if csv_files:
+        return csv_files[0]
+    zip_files = sorted(path.glob("*.zip"))
+    return zip_files[0] if zip_files else None
 
 
 def load_skytrax_dataset(
@@ -188,7 +198,13 @@ def load_skytrax_dataset(
             df[col] = pd.to_numeric(df[col], errors="coerce")
 
     if "date" in df.columns:
-        df["date_parsed"] = pd.to_datetime(df["date"], errors="coerce")
+        cleaned_dates = (
+            df["date"]
+            .astype(str)
+            .str.replace(r"(\d+)(st|nd|rd|th)", r"\1", regex=True)
+            .str.strip()
+        )
+        df["date_parsed"] = pd.to_datetime(cleaned_dates, format="mixed", errors="coerce")
         df["year"] = df["date_parsed"].dt.year
     else:
         df["date_parsed"] = pd.NaT
