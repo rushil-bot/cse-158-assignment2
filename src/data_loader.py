@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, Iterable, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
@@ -28,6 +28,24 @@ METADATA_COLS: List[str] = [
     "aircraft",
     "verified",
 ]
+
+TASK1_LEAKAGE_COLS: List[str] = [*SUBRATING_COLS, "overall_rating"]
+
+
+def assert_no_task1_leakage(feature_cols: Iterable[str]) -> None:
+    """Raise ValueError if any Task 1 feature list includes target or post-hoc rating columns."""
+    forbidden = set(TASK1_LEAKAGE_COLS) | {"recommended"}
+    leaked = sorted(forbidden.intersection(feature_cols))
+    if leaked:
+        raise ValueError(f"Task 1 anti-leakage violation! Forbidden columns present: {leaked}")
+
+
+def select_task1_dataframe(df: pd.DataFrame, include_target: bool = False) -> pd.DataFrame:
+    """Return a copy of df with all post-hoc rating columns removed for zero-leakage Task 1 modeling."""
+    drop_cols = list(TASK1_LEAKAGE_COLS)
+    if not include_target:
+        drop_cols.append("recommended")
+    return df.drop(columns=[c for c in drop_cols if c in df.columns]).copy()
 
 COLUMN_ALIASES: Dict[str, List[str]] = {
     "airline": ["airline", "airline_name", "airline name"],
@@ -269,10 +287,15 @@ def make_synthetic_airline_reviews(n_samples: int = 1200, seed: int = 42) -> pd.
         seat = _score(0.05 if cabin in ("Business Class", "First Class") else -0.05)
         crew = _score(0.05)
         food = _score()
-        ife = _score() if rng.random() > 0.1 else np.nan
+        ife = _score() if rng.random() > 0.5 else np.nan
         ground = _score(-0.05 if traveller == "Business" else 0.0)
+        wifi = _score() if rng.random() > 0.7 else np.nan
         value = _score(0.1 if airline in ("Ryanair", "Spirit Airlines") and recommended else 0.0)
-        overall = int(np.clip(np.round(1 + 9 * latent_quality + rng.normal(0, 0.8)), 1, 10))
+        overall = (
+            float(np.clip(np.round(1 + 8 * latent_quality + rng.normal(0, 0.8)), 1, 9))
+            if rng.random() > 0.03
+            else np.nan
+        )
 
         p1 = pos_phrases[rng.integers(0, len(pos_phrases))] if recommended else neg_phrases[rng.integers(0, len(neg_phrases))]
         p2 = pos_phrases[rng.integers(0, len(pos_phrases))] if rng.random() < latent_quality else neg_phrases[rng.integers(0, len(neg_phrases))]
@@ -298,6 +321,7 @@ def make_synthetic_airline_reviews(n_samples: int = 1200, seed: int = 42) -> pd.
                 "food_beverages": food,
                 "inflight_entertainment": ife,
                 "ground_service": ground,
+                "wifi_connectivity": wifi,
                 "value_for_money": value,
                 "overall_rating": overall,
                 "recommended": recommended,
@@ -318,7 +342,7 @@ def make_splits(
     if strategy == "temporal":
         if "date_parsed" not in df.columns or df["date_parsed"].isna().all():
             raise ValueError("Temporal split requested, but 'date_parsed' has no valid dates.")
-        dated = df.dropna(subset=["date_parsed"]).sort_values("date_parsed").reset_index(drop=True)
+        dated = df.dropna(subset=["date_parsed"]).sort_values(["date_parsed", "airline", "full_text"], kind="mergesort").reset_index(drop=True)
         n = len(dated)
         n_test = int(round(n * test_size))
         n_val = int(round(n * val_size))
