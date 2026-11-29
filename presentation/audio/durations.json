@@ -1,0 +1,161 @@
+{
+  "clips": [
+    {
+      "clip": "01",
+      "words": 86,
+      "seconds": 27.04,
+      "wpm": 190.8
+    },
+    {
+      "clip": "02",
+      "words": 127,
+      "seconds": 46.32,
+      "wpm": 164.5
+    },
+    {
+      "clip": "03",
+      "words": 131,
+      "seconds": 46.56,
+      "wpm": 168.8
+    },
+    {
+      "clip": "04",
+      "words": 107,
+      "seconds": 39.2,
+      "wpm": 163.8
+    },
+    {
+      "clip": "05",
+      "words": 160,
+      "seconds": 52.8,
+      "wpm": 181.8
+    },
+    {
+      "clip": "06",
+      "words": 130,
+      "seconds": 45.04,
+      "wpm": 173.2
+    },
+    {
+      "clip": "07",
+      "words": 106,
+      "seconds": 38.16,
+      "wpm": 166.7
+    },
+    {
+      "clip": "08",
+      "words": 97,
+      "seconds": 34.4,
+      "wpm": 169.2
+    },
+    {
+      "clip": "09",
+      "words": 124,
+      "seconds": 44.72,
+      "wpm": 166.4
+    },
+    {
+      "clip": "10",
+      "words": 136,
+      "seconds": 47.04,
+      "wpm": 173.5
+    },
+    {
+      "clip": "11",
+      "words": 141,
+      "seconds": 49.68,
+      "wpm": 170.3
+    },
+    {
+      "clip": "12",
+      "words": 153,
+      "seconds": 56.32,
+      "wpm": 163.0
+    },
+    {
+      "clip": "13",
+      "words": 116,
+      "seconds": 38.8,
+      "wpm": 179.4
+    },
+    {
+      "clip": "14",
+      "words": 130,
+      "seconds": 46.0,
+      "wpm": 169.6
+    },
+    {
+      "clip": "15",
+      "words": 134,
+      "seconds": 49.2,
+      "wpm": 163.4
+    },
+    {
+      "clip": "16",
+      "words": 151,
+      "seconds": 49.92,
+      "wpm": 181.5
+    },
+    {
+      "clip": "17",
+      "words": 170,
+      "seconds": 53.2,
+      "wpm": 191.7
+    },
+    {
+      "clip": "18",
+      "words": 129,
+      "seconds": 43.44,
+      "wpm": 178.2
+    },
+    {
+      "clip": "19",
+      "words": 167,
+      "seconds": 56.4,
+      "wpm": 177.7
+    },
+    {
+      "clip": "20",
+      "words": 98,
+      "seconds": 36.16,
+      "wpm": 162.6
+    },
+    {
+      "clip": "21",
+      "words": 158,
+      "seconds": 56.72,
+      "wpm": 167.1
+    },
+    {
+      "clip": "22",
+      "words": 128,
+      "seconds": 43.52,
+      "wpm": 176.5
+    },
+    {
+      "clip": "23",
+      "words": 151,
+      "seconds": 56.24,
+      "wpm": 161.1
+    },
+    {
+      "clip": "24",
+      "words": 179,
+      "seconds": 67.84,
+      "wpm": 158.3
+    },
+    {
+      "clip": "25",
+      "words": 145,
+      "seconds": 52.8,
+      "wpm": 164.8
+    },
+    {
+      "clip": "26",
+      "words": 176,
+      "seconds": 61.28,
+      "wpm": 172.3
+    }
+  ],
+  "total_seconds_with_gaps": 1263.8
+}

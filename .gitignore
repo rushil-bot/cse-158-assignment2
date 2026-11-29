@@ -33,3 +33,12 @@ presentation/*.mov
 presentation/*.mkv
 !models/.gitkeep
 !presentation/.gitkeep
+
+# Presentation build intermediates (regenerate with presentation/_build/)
+presentation/_backup/
+presentation/video/frames/
+presentation/audio/raw/
+presentation/audio/raw_pre_we/
+presentation/audio/full_preview.mp3
+presentation/audio/gap.mp3
+presentation/audio/concat.txt
