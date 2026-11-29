@@ -3,6 +3,9 @@
 from .data_loader import (
     SUBRATING_COLS,
     METADATA_COLS,
+    TASK1_LEAKAGE_COLS,
+    assert_no_task1_leakage,
+    select_task1_dataframe,
     load_airline_reviews_dataset,
     make_synthetic_airline_reviews,
     make_splits,
@@ -32,6 +35,9 @@ from .evaluate import (
 __all__ = [
     "SUBRATING_COLS",
     "METADATA_COLS",
+    "TASK1_LEAKAGE_COLS",
+    "assert_no_task1_leakage",
+    "select_task1_dataframe",
     "load_airline_reviews_dataset",
     "make_synthetic_airline_reviews",
     "make_splits",
