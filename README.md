@@ -1,0 +1,195 @@
+# CSE 158 / 258 Assignment 2 — What Actually Drives Airline Recommendations?
+
+> **Predictive Modeling & Aspect-Driven Recommendation Analysis on Skytrax Airline Reviews**
+
+This repository contains the project scaffold, documentation, and starter boilerplate for **CSE 158/258 Assignment 2** (Group Project, up to 4 members). Everything is structured so you can immediately create GitHub Issues for your team, download the dataset into `dataset/`, iterate in `src/` and `notebooks/workbook.ipynb`, and export a clean `workbook.html` + ~20-minute presentation.
+
+---
+
+## 1. Problem Overview & Research Questions
+
+Passengers leave thousands of detailed reviews on **Skytrax (`airlinequality.com`)**, scoring airlines across multiple service dimensions (`seat_comfort`, `cabin_service`, `food_beverages`, `inflight_entertainment`, `ground_service`, `value_for_money`) alongside free-text reviews, flight metadata (`airline`, `cabin_type`, `traveller_type`, `route`, `aircraft`), an `overall` rating (1–10), and a final binary `recommended` decision (`yes` / `no`).
+
+### Core Predictive Tasks
+We frame two complementary predictive tasks (with strict **zero-leakage** separation):
+
+1. **Primary Task — Zero-Leakage Recommendation Prediction (`recommended` $\in \{0, 1\}$):**
+   * **Goal:** Predict whether a passenger recommends the airline using **only** information available from their flight context (`airline`, `cabin_type`, `traveller_type`, `route`, `aircraft`, `date`) and their **review text** (`header` + `review_body`)—*excluding* `overall` rating and numeric sub-ratings to avoid label leakage.
+   * **Why it matters:** Tests how well NLP representations (TF-IDF, n-grams, sentiment/aspect lexicons, or pretrained embeddings) + user/item context biases capture true recommendation intent compared to metadata-only or latent-factor baselines.
+
+2. **Secondary Task — Sub-Rating Driver & Segment Shift Analysis (and `overall` Rating Regression):**
+   * **Goal:** Quantify how much each service sub-rating (`seat_comfort`, `cabin_service`, `food_beverages`, `inflight_entertainment`, `ground_service`, `value_for_money`) drives `recommended` and `overall` rating—and how those weights shift across **Cabin Type** (Economy vs. Business/First) and **Traveller Type** (Business vs. Solo Leisure vs. Family Leisure), plus whether **text residuals** capture pain points (e.g., delays, lost baggage, hidden fees) missed by numeric sub-ratings.
+   * **Why it matters:** Gives clear, actionable interpretability and "above-and-beyond" error analysis for a **5/5** rubric score.
+
+---
+
+## 2. Dataset Setup (Skytrax Airline Reviews)
+
+### Where to Download
+Download one of the standard Skytrax Airline Reviews CSV datasets from Kaggle (search *"Skytrax Airline Reviews"* or *"Airline Travel Reviews Data"*) and place the CSV file(s) inside the `dataset/` folder:
+- Recommended filename: `dataset/skytrax_reviews.csv` (the loader in `src/data_loader.py` auto-detects any `.csv` in `dataset/` and normalizes common column-name variants across Kaggle uploads).
+
+### Expected Schema & Column Mapping
+Different Kaggle mirrors of Skytrax use slightly different column headers. `src/data_loader.py` standardizes common variations into:
+
+| Standard Column | Typical Raw Variants | Type | Role |
+|---|---|---|---|
+| `airline` | `airline`, `airline_name`, `Airline Name` | Categorical | Item / Provider |
+| `review_title` | `header`, `title`, `Review_Title` | Text | Input feature |
+| `review_text` | `content`, `review`, `customer_review`, `Review` | Text | Input feature |
+| `traveller_type` | `type_of_traveller`, `Type Of Traveller` | Categorical | Segment / Context |
+| `cabin_type` | `seat_type`, `cabin_flown`, `Seat Type`, `Cabin` | Categorical | Segment / Context |
+| `route` | `route`, `Route` | Categorical | Item / Route context |
+| `aircraft` | `aircraft`, `Aircraft` | Categorical | Context |
+| `date_flown` / `date` | `date_flown`, `date`, `Date Flown`, `Review Date` | Date/Time | Temporal split & drift |
+| `seat_comfort` | `seat_comfort`, `Seat Comfort` | Numeric (1–5) | Sub-rating (Task 2 only!) |
+| `cabin_service` | `cabin_staff_service`, `Cabin Staff Service` | Numeric (1–5) | Sub-rating (Task 2 only!) |
+| `food_beverages` | `food_beverages`, `Food & Beverages` | Numeric (1–5) | Sub-rating (Task 2 only!) |
+| `inflight_entertainment` | `inflight_entertainment`, `Inflight Entertainment` | Numeric (1–5) | Sub-rating (Task 2 only!) |
+| `ground_service` | `ground_service`, `Ground Service` | Numeric (1–5) | Sub-rating (Task 2 only!) |
+| `value_for_money` | `value_for_money`, `Value For Money` | Numeric (1–5) | Sub-rating (Task 2 only!) |
+| `overall_rating` | `overall_rating`, `overall`, `Overall_Rating` | Numeric (1–10) | Target (Task 2) / Leak in Task 1 |
+| `recommended` | `recommended`, `Recommended` (`yes`/`no`, `1`/`0`) | Binary (`0`/`1`) | **Primary Target (Task 1)** |
+
+> **CRITICAL ANTI-LEAKAGE RULE:**
+> Never include `overall_rating` or any numeric sub-ratings as input features when evaluating **Task 1 (Text + Metadata → `recommended`)**, because users assign those scores simultaneously at review time. Keep Task 1 (predictive text/context) and Task 2 (diagnostic sub-rating driver analysis) strictly separated in code, tables, and slides!
+
+---
+
+## 3. Course Alignment & Models (CSE 158 / 258)
+
+Per the Assignment 2 spec, even if you experiment with external models (e.g., DistilBERT, Sentence-Transformers, LightGBM), you **must** implement models from CSE 158/258 as baselines/comparison points:
+
+1. **Trivial / Popularity Baselines:**
+   - Global majority class (`recommended` rate) & per-airline historical recommendation rate.
+2. **CSE 158/258 Linear & Bias Models:**
+   - Airline + Cabin + Traveller-Type Bias Logistic/Ridge Regression (analogous to $\alpha + \beta_u + \beta_i$).
+   - Bag-of-Words / **TF-IDF** (unigrams + bigrams) + L2-regularized Logistic Regression & Ridge Regression.
+3. **CSE 158/258 Latent Factor / Interaction Models:**
+   - Regularized **Latent Factor / SVD-style interaction model** over `(airline, segment)` or `(airline, route)` pairs for rating/recommendation prediction, tested especially on sparse/cold-start routes.
+4. **Hybrid & Beyond-Course Models ("Above and Beyond"):**
+   - **Hybrid Model:** Combined Metadata Bias + TF-IDF text + engineered airline-pain-point lexicon features (delays, baggage, legroom, crew, refund).
+   - **Segment-Stratified Interaction Model:** Separate/interaction weights showing how drivers change for Economy vs. Business/First or Business vs. Leisure travelers.
+   - *(Optional Stretch)* Pretrained text embeddings (`sentence-transformers`) or LightGBM on tabular + SVD-text features.
+
+### Evaluation Metrics
+- **Primary (Binary `recommended`):** ROC-AUC, PR-AUC (important if imbalanced), Accuracy, Macro-F1, and Log Loss (calibration).
+- **Secondary (`overall_rating` regression):** RMSE / MSE and MAE, plus $R^2$.
+- **Stratified Validity Checks:** Slice performance by `cabin_type`, `traveller_type`, airline size (popular vs. long-tail airlines), and temporal split (train on earlier years, test on recent years).
+
+---
+
+## 4. Repository Structure
+
+```text
+assignment2/
+├── README.md                  # You are here: full project guide & issue backlog
+├── PROJECT_SPEC.md            # Detailed Assignment 2 rubric, math, verification, & related work notes
+├── requirements.txt           # Python dependencies
+├── .gitignore
+├── dataset/                   # Put downloaded Skytrax CSV(s) here
+├── notebooks/
+│   └── workbook.ipynb         # Master notebook (5 required sections) -> export to submission/workbook.html
+├── src/
+│   ├── __init__.py
+│   ├── data_loader.py         # CSV auto-discovery, schema normalization, synthetic smoke data, leakage-safe splits
+│   ├── baselines.py           # Majority, airline-rate, metadata-bias, and TF-IDF + Logistic/Ridge baselines
+│   ├── models.py              # Hybrid model, airline-segment latent factor model, sub-rating driver analysis
+│   └── evaluate.py            # Metrics, segment-level breakdown, coefficient interpretability, matplotlib plots
+├── scripts/
+│   ├── run_smoke_test.py      # Quick end-to-end check on synthetic data (or real CSV if present)
+│   └── verify_submission.py   # Validates submission/workbook.html & submission/video_url.txt per Gradescope checks
+├── figures/                   # Saved PNG charts for notebook & presentation slides
+├── models/                    # Saved metrics JSON / trained artifacts
+├── presentation/              # Slide deck, speaker notes, ~20-minute video outline
+└── submission/                # Final deliverables: workbook.html & video_url.txt
+```
+
+---
+
+## 5. How to Set Up & Run
+
+### 1. Environment Setup
+From the `assignment2/` directory:
+```bash
+# Optional: create and activate a virtual environment
+python -m venv .venv
+# Windows PowerShell:
+.venv\Scripts\Activate.ps1
+# macOS/Linux:
+# source .venv/bin/activate
+
+pip install -r requirements.txt
+```
+*(Note: If you only want to run the core `src/` scripts right away, `numpy`, `pandas`, `scipy`, `scikit-learn`, `matplotlib`, and `requests` are sufficient. Install `jupyter` and `nbconvert` when exporting `workbook.html`.)*
+
+### 2. Run the Boilerplate Smoke Test (No Dataset Needed Yet)
+Verify the pipeline works before even downloading Kaggle data:
+```bash
+python scripts/run_smoke_test.py
+```
+If `dataset/` is empty, it automatically generates synthetic Skytrax-like reviews and runs the full data-split → baseline → hybrid → evaluation pipeline. Once you drop a real `.csv` into `dataset/`, `run_smoke_test.py` will automatically detect and run on your real dataset!
+
+### 3. Run & Export the Master Notebook
+```bash
+jupyter notebook notebooks/workbook.ipynb
+```
+When ready to submit, export the executed notebook cleanly to `submission/workbook.html`:
+```bash
+jupyter nbconvert --to html notebooks/workbook.ipynb --output-dir submission --output workbook
+```
+
+### 4. Verify Submission Deliverables
+Place your Google Drive (public `.mp4`) or YouTube URL in `submission/video_url.txt` (single line), then run:
+```bash
+python scripts/verify_submission.py
+```
+This checks the same conditions described in the Assignment 2 specification (`<!DOCTYPE html>` header in `workbook.html`, valid YouTube or downloadable Google Drive `video/mp4` > 1 MB).
+
+---
+
+## 6. Assignment 2 Deliverables & Rubric Checklist
+
+From `158 _ 258 2026 Assignment 2.pdf` (**29 marks total**; **NO late submissions**; due tentatively **Tuesday of Week 10**, peer grading in **Week 11**):
+- **Deliverables:**
+  1. `workbook.html` — Clean, readable Jupyter notebook exported as HTML (peer graders will NOT run your code).
+  2. `video_url.txt` — Single line with public YouTube link or Google Drive `"Anyone with the link"` `.mp4` link (> 1 MB, `video/mp4`).
+  3. **Presentation (~20 min, stay within ±10%):** Mix of slides + code walkthrough covering all **5 required sections** (5 marks each = 25 marks):
+     1. Predictive Task Identification & Evaluation Setup
+     2. EDA, Data Collection & Pre-processing
+     3. Modeling (ML Formulation, Tradeoffs, Code Walkthrough)
+     4. Evaluation (Metrics Justification, Baselines Comparison, Plots/Tables)
+     5. Discussion of Related Work
+  4. **Peer Grading (4 marks):** Submit `responses.txt` during Week 11.
+
+See [PROJECT_SPEC.md](PROJECT_SPEC.md) for the exact 0–5 rubric, related-work citations to explore, and detailed modeling equations.
+
+---
+
+## 7. Ready-to-Assign GitHub Issues / 2–3 Day Team Plan
+
+Copy or tell your coding agent in this repo to turn these into GitHub Issues for a 3–4 person team over 2–3 days:
+
+### Milestone 1 (Day 1 Morning): Repo, Data & EDA
+* **Issue #1 — Dataset Acquisition & Schema Verification (`dataset/`, `src/data_loader.py`)**
+  * Download Skytrax CSV into `dataset/`, run `data_loader.py`, verify missingness, duplicate reviews, date parsing, and target balance (`recommended`, `overall_rating`).
+  * Deliverable: Clean `processed` summary stats + verified temporal & random train/val/test splits (zero leakage).
+* **Issue #2 — Exploratory Data Analysis & Visuals (`notebooks/workbook.ipynb`, `figures/`)**
+  * Generate summary tables & plots: recommendation rate by airline (top/bottom 15), by `cabin_type`, by `traveller_type`, review length distributions, missing sub-rating patterns, and year-over-year trends (e.g., pre/during/post-2020).
+
+### Milestone 2 (Day 1 Afternoon – Day 2): Modeling & Baselines
+* **Issue #3 — CSE 158/258 Baselines (`src/baselines.py`)**
+  * Implement & tune validation hyperparameters for: (1) Majority & Airline-Rate baseline, (2) Metadata Bias Logistic/Ridge model (`airline + cabin + traveller_type`), and (3) TF-IDF (1–2 grams, `min_df`, `C`) + Logistic Regression / Ridge.
+* **Issue #4 — Latent Factor & Hybrid Models (`src/models.py`)**
+  * Implement: (1) Regularized Latent Factor / Matrix Factorization model for `(airline, traveller_segment)` / `(airline, route)` rating & recommendation prediction, and (2) Hybrid Metadata + TF-IDF + Aviation Domain Lexicon model (delays, baggage, legroom, customer service, fees).
+  * *(Optional Stretch)* Issue #4b: Pretrained Sentence-Transformer / LightGBM comparison.
+* **Issue #5 — Sub-Rating Driver & Segment Shift Analysis (`src/models.py`, `src/evaluate.py`)**
+  * Quantify feature importance / standardized coefficients of the 6 sub-ratings on `recommended` and `overall_rating`, comparing **Business vs. Economy** and **Business vs. Leisure** travelers, plus text-residual error analysis (when do 4–5 star sub-ratings still result in `recommended=0`, or vice versa?).
+
+### Milestone 3 (Day 2 Evening – Day 3): Evaluation, Related Work, Notebook & Video
+* **Issue #6 — Comprehensive Evaluation & Error Analysis (`src/evaluate.py`, `figures/`)**
+  * Produce final comparison tables (ROC-AUC, PR-AUC, F1, Accuracy, LogLoss), ROC/PR curves, calibration plots, top positive/negative n-grams, and worst false-positive / false-negative case studies.
+* **Issue #7 — Related Work & Finalize `workbook.ipynb` → `workbook.html`**
+  * Write Section 5 (prior papers/benchmarks on Skytrax / TripAdvisor / multi-aspect review mining & airline satisfaction), polish markdown explanations, embed saved figures/tables cleanly, and export `submission/workbook.html`.
+* **Issue #8 — 20-Minute Presentation Slides, Recording & Verification (`presentation/`, `submission/`)**
+  * Divide the 5 sections (~3–4 min per section) across team members, record a ~20-min MP4 walkthrough (slides + `workbook.html`), upload to Google Drive/YouTube, create `submission/video_url.txt`, and pass `python scripts/verify_submission.py`.
