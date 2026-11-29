@@ -1,4 +1,4 @@
-"""End-to-end smoke test for the Skytrax Assignment 2 pipeline."""
+"""End-to-end smoke test for the Airline Reviews Assignment 2 pipeline."""
 
 from __future__ import annotations
 
@@ -24,9 +24,9 @@ from src.baselines import (  # noqa: E402
 )
 from src.data_loader import (  # noqa: E402
     find_dataset_csv,
-    load_skytrax_dataset,
+    load_airline_reviews_dataset,
     make_splits,
-    make_synthetic_skytrax,
+    make_synthetic_airline_reviews,
 )
 from src.evaluate import (  # noqa: E402
     compute_classification_metrics,
@@ -45,7 +45,7 @@ from src.models import (  # noqa: E402
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run Skytrax Assignment 2 pipeline smoke test.")
+    parser = argparse.ArgumentParser(description="Run Airline Reviews Assignment 2 pipeline smoke test.")
     parser.add_argument("--strategy", choices=["stratified", "temporal"], default="stratified")
     parser.add_argument("--save-plots", action="store_true", help="Save PNG figures to figures/.")
     args = parser.parse_args()
@@ -54,10 +54,10 @@ def main() -> None:
     csv_path = find_dataset_csv(dataset_dir)
     if csv_path is not None:
         print(f"[Data] Found real dataset: {csv_path}")
-        df = load_skytrax_dataset(csv_path)
+        df = load_airline_reviews_dataset(csv_path)
     else:
-        print("[Data] No CSV found in dataset/. Using synthetic Skytrax reviews for smoke test.")
-        df = make_synthetic_skytrax(n_samples=1200, seed=42)
+        print("[Data] No CSV found in dataset/. Using synthetic airline reviews for smoke test.")
+        df = make_synthetic_airline_reviews(n_samples=1200, seed=42)
 
     print(f"[Data] Rows: {len(df)} | Positive rate (recommended=1): {df['recommended'].mean():.3f}")
     train_df, val_df, test_df = make_splits(df, strategy=args.strategy)

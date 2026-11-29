@@ -1,4 +1,4 @@
-"""Extended hybrid, latent-factor, and sub-rating driver models for Skytrax."""
+"""Extended hybrid, latent-factor, and sub-rating driver models for airline reviews."""
 
 from __future__ import annotations
 

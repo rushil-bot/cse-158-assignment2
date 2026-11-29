@@ -146,18 +146,18 @@ def find_dataset_csv(dataset_dir: str | Path = "dataset") -> Optional[Path]:
     return zip_files[0] if zip_files else None
 
 
-def load_skytrax_dataset(
+def load_airline_reviews_dataset(
     csv_path: Optional[str | Path] = None,
     dataset_dir: str | Path = "dataset",
     deduplicate: bool = True,
 ) -> pd.DataFrame:
-    """Load and standardize a Skytrax Airline Reviews CSV into canonical columns."""
+    """Load and standardize a Kaggle Airline Reviews CSV into canonical columns."""
     if csv_path is None:
         csv_path = find_dataset_csv(dataset_dir)
         if csv_path is None:
             raise FileNotFoundError(
-                f"No .csv file found in '{dataset_dir}'. Download a Skytrax CSV from Kaggle "
-                "into dataset/ or call make_synthetic_skytrax() for smoke testing."
+                f"No .csv or .zip file found in '{dataset_dir}'. Download juhibhojani/airline-reviews "
+                "from Kaggle into dataset/ or call make_synthetic_airline_reviews() for smoke testing."
             )
 
     raw = pd.read_csv(csv_path, low_memory=False)
@@ -216,8 +216,8 @@ def load_skytrax_dataset(
     return df
 
 
-def make_synthetic_skytrax(n_samples: int = 1200, seed: int = 42) -> pd.DataFrame:
-    """Generate a realistic synthetic Skytrax-like DataFrame for pipeline smoke testing."""
+def make_synthetic_airline_reviews(n_samples: int = 1200, seed: int = 42) -> pd.DataFrame:
+    """Generate a realistic synthetic Airline Reviews DataFrame for pipeline smoke testing."""
     rng = np.random.default_rng(seed)
 
     airlines = [

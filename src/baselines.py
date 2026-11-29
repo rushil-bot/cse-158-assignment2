@@ -1,4 +1,4 @@
-"""CSE 158/258 baseline models for Skytrax recommendation and rating prediction."""
+"""CSE 158/258 baseline models for airline recommendation and rating prediction."""
 
 from __future__ import annotations
 

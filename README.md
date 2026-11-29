@@ -8,7 +8,7 @@ This repository contains the project scaffold, documentation, and starter boiler
 
 ## 1. Problem Overview & Research Questions
 
-Passengers left thousands of detailed reviews on **[airlinequality.com](https://airlinequality.com)** (Skytrax), captured in the Kaggle **[Airline Reviews](https://www.kaggle.com/datasets/juhibhojani/airline-reviews)** dataset (`Airline_review.csv`: **23,171 raw rows / 23,049 deduplicated rows**, **497 airlines**, **2002–2023**). Each review scores airlines across **7 service dimensions** (`seat_comfort`, `cabin_service`, `food_beverages`, `inflight_entertainment`, `ground_service`, `wifi_connectivity`, `value_for_money`) alongside free-text reviews, flight metadata (`airline`, `cabin_type`, `traveller_type`, `route`, `aircraft`, `verified`), an `Overall_Rating` (`1–9`, or `'n'` when missing), and a final binary `Recommended` decision (`yes` / `no`).
+Passengers left thousands of detailed reviews on **[airlinequality.com](https://airlinequality.com)** (now defunct), archived in the Kaggle **[Airline Reviews](https://www.kaggle.com/datasets/juhibhojani/airline-reviews)** dataset (`Airline_review.csv`: **23,171 raw rows / 23,049 deduplicated rows**, **497 airlines**, **2002–2023**). Each review scores airlines across **7 service dimensions** (`seat_comfort`, `cabin_service`, `food_beverages`, `inflight_entertainment`, `ground_service`, `wifi_connectivity`, `value_for_money`) alongside free-text reviews, flight metadata (`airline`, `cabin_type`, `traveller_type`, `route`, `aircraft`, `verified`), an `Overall_Rating` (`1–9`, or `'n'` when missing), and a final binary `Recommended` decision (`yes` / `no`).
 
 ### Core Predictive Tasks
 We frame two complementary predictive tasks (with strict **zero-leakage** separation):
@@ -44,7 +44,7 @@ We frame two complementary predictive tasks (with strict **zero-leakage** separa
    ```bash
    python scripts/run_smoke_test.py
    ```
-   Confirm the output begins with `[Data] Found real dataset: ... Airline_review.csv` (and **not** `Using synthetic Skytrax reviews`), with `Rows: 23049 | Positive rate (recommended=1): 0.338`.
+   Confirm the output begins with `[Data] Found real dataset: ... Airline_review.csv` (and **not** `Using synthetic airline reviews`), with `Rows: 23049 | Positive rate (recommended=1): 0.338`.
 
 ### Canonical Schema & Observed Column Mapping (`Airline_review.csv`)
 `src/data_loader.py` maps the 20 raw columns from `Airline_review.csv` into standardized names:
@@ -149,7 +149,7 @@ Verify the pipeline works before even downloading Kaggle data:
 ```bash
 python scripts/run_smoke_test.py
 ```
-If `dataset/` is empty, it automatically generates synthetic Skytrax-like reviews and runs the full data-split → baseline → hybrid → evaluation pipeline. Once you drop a real `.csv` into `dataset/`, `run_smoke_test.py` will automatically detect and run on your real dataset!
+If `dataset/` is empty, it automatically generates synthetic airline reviews and runs the full data-split → baseline → hybrid → evaluation pipeline. Once you drop `Airline_review.csv` (or its `.zip`) into `dataset/`, `run_smoke_test.py` will automatically detect and run on your real dataset!
 
 ### 3. Run & Export the Master Notebook
 ```bash
@@ -227,7 +227,7 @@ Copy or tell your coding agent in this repo to turn these into GitHub Issues for
 ### Milestone 1 (Day 1 Morning): Canonical Data Spec & EDA
 *(Prerequisite before starting issues: every teammate clones the repo, installs `requirements.txt`, and downloads `juhibhojani/airline-reviews` into `dataset/` per Section 2.)*
 * **Issue #1 — Dataset Audit & Canonical Split Locking (`src/data_loader.py`)** *(1–2 owners)*
-  * Verify `load_skytrax_dataset()` on `dataset/Airline_review.csv` (`23,171` raw / `23,049` deduplicated rows, `0` missing `date_parsed` values, `Overall_Rating` `'n'` → `NaN`).
+  * Verify `load_airline_reviews_dataset()` on `dataset/Airline_review.csv` (`23,171` raw / `23,049` deduplicated rows, `0` missing `date_parsed` values, `Overall_Rating` `'n'` → `NaN`).
   * Lock down canonical `stratified` (`14,981` / `3,458` / `4,610`) and `temporal` (`14,982` / `3,457` / `4,610`) splits in `make_splits()` (zero cross-split duplicate leakage and strict exclusion of `overall_rating` + `SUBRATING_COLS` from Task 1) so all downstream stories evaluate on identical splits.
 * **Issue #2 — Exploratory Data Analysis & Visuals (`notebooks/workbook.ipynb`, `figures/`)**
   * Generate summary tables & plots: recommendation rate by airline (top/bottom 15 among airlines with $\ge 30$ reviews), by `cabin_type`, by `traveller_type`, review length distributions, sub-rating missingness (`wifi_connectivity` 74.3%, `inflight_entertainment` 53.0%, etc.), and year-over-year recommendation drift (`2002–2023`, noting the drop from 33.8% overall to 23.9% in the newest temporal test split).
@@ -245,6 +245,6 @@ Copy or tell your coding agent in this repo to turn these into GitHub Issues for
 * **Issue #6 — Comprehensive Evaluation & Error Analysis (`src/evaluate.py`, `figures/`)**
   * Produce final comparison tables (ROC-AUC, PR-AUC, F1, Accuracy, LogLoss), ROC/PR curves, calibration plots, top positive/negative n-grams, and worst false-positive / false-negative case studies.
 * **Issue #7 — Related Work & Finalize `workbook.ipynb` → `workbook.html`**
-  * Write Section 5 (prior papers/benchmarks on Skytrax / TripAdvisor / multi-aspect review mining & airline satisfaction), polish markdown explanations, embed saved figures/tables cleanly, and export `submission/workbook.html`.
+  * Write Section 5 (prior papers/benchmarks on `airlinequality.com` / TripAdvisor / multi-aspect review mining & airline satisfaction), polish markdown explanations, embed saved figures/tables cleanly, and export `submission/workbook.html`.
 * **Issue #8 — 20-Minute Presentation Slides, Recording & Verification (`presentation/`, `submission/`)**
   * Divide the 5 sections (~3–4 min per section) across team members, record a ~20-min MP4 walkthrough (slides + `workbook.html`), upload to Google Drive/YouTube, create `submission/video_url.txt`, and pass `python scripts/verify_submission.py`.

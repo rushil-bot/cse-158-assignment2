@@ -22,7 +22,7 @@ Sections can be reordered if the structure is unmistakable:
 2. **Exploratory Analysis, Data Collection & Pre-processing:** Context of where the dataset came from, how it was collected/processed, and supporting tables, plots, and statistics.
 3. **Modeling:** ML problem formulation (inputs, outputs, loss/objective), pros/cons of approaches (complexity, efficiency, implementation challenges), and a code walkthrough.
 4. **Evaluation:** Metric justification, trivial & course baselines, demonstration of improvement, and evaluation code walkthrough with tables/plots/statistics.
-5. **Discussion of Related Work:** How Skytrax or similar multi-aspect review datasets were used before, how prior work approached similar tasks, and how our results compare.
+5. **Discussion of Related Work:** How historical `airlinequality.com` / Kaggle airline review datasets or similar multi-aspect review datasets were used before, how prior work approached similar tasks, and how our results compare.
 
 ### Rubric Scale (per section)
 * **0:** Not covered.
@@ -71,8 +71,8 @@ Use these real literature themes (verify exact citations/numbers you cite when w
 1. **Multi-Aspect Review Modeling & Aspect Weighting:**
    - *McAuley, Leskovec, & Jurafsky (ICDM 2012 / RecSys)* — *Learning Attitudes and Attributes from Multi-Aspect Reviews* (BeerAdvocate/RateBeer multi-aspect ratings vs. overall ratings and review text; directly relevant from CSE 158/258!).
    - *Wang, Lu, & Zhai (KDD 2010)* — *Latent Aspect Rating Analysis on Review Text Data (LARA)* (inferring aspect weights and ratings from review text on hotel/service reviews).
-2. **Skytrax & Airline Service Quality Studies:**
-   - Prior academic papers using Skytrax reviews (e.g., *Sezgen, Mason, & Mayer 2019*, *Journal of Air Transport Management*; *Lucini et al. 2020*; *Brochado et al. 2019*) commonly find via LDA/regression/XGBoost that **cabin staff service** and **value for money** dominate overall satisfaction across full-service carriers, whereas **seat comfort / fees / delays** dominate low-cost carrier complaints, and Business-class passengers weight lounge/ground/seat comfort differently from Economy passengers.
+2. **Airline & Service Quality Studies:**
+   - Prior academic papers using historical `airlinequality.com` / airline review corpora (e.g., *Sezgen, Mason, & Mayer 2019*, *Journal of Air Transport Management*; *Lucini et al. 2020*; *Brochado et al. 2019*) commonly find via LDA/regression/XGBoost that **cabin staff service** and **value for money** dominate overall satisfaction across full-service carriers, whereas **seat comfort / fees / delays** dominate low-cost carrier complaints, and Business-class passengers weight lounge/ground/seat comfort differently from Economy passengers.
 3. **Text vs. Metadata / Bias Baselines in Recommender Systems:**
    - *Koren, Bell, & Volinsky (2009)* — *Matrix Factorization Techniques for Recommender Systems* (user/item biases + latent factors).
    - *McAuley & Leskovec (RecSys 2013)* — *Hidden Factors and Hidden Topics (HFT)* (combining latent rating factors with review text topics).

@@ -1,10 +1,10 @@
-"""CSE 158/258 Assignment 2: Skytrax Airline Recommendations package."""
+"""CSE 158/258 Assignment 2: Airline Recommendations package."""
 
 from .data_loader import (
     SUBRATING_COLS,
     METADATA_COLS,
-    load_skytrax_dataset,
-    make_synthetic_skytrax,
+    load_airline_reviews_dataset,
+    make_synthetic_airline_reviews,
     make_splits,
 )
 from .baselines import (
@@ -32,8 +32,8 @@ from .evaluate import (
 __all__ = [
     "SUBRATING_COLS",
     "METADATA_COLS",
-    "load_skytrax_dataset",
-    "make_synthetic_skytrax",
+    "load_airline_reviews_dataset",
+    "make_synthetic_airline_reviews",
     "make_splits",
     "MajorityBaseline",
     "AirlineRateBaseline",
