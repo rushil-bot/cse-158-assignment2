@@ -25,9 +25,23 @@ We frame two complementary predictive tasks (with strict **zero-leakage** separa
 
 ## 2. Dataset Setup (Skytrax Airline Reviews)
 
-### Where to Download
-Download one of the standard Skytrax Airline Reviews CSV datasets from Kaggle (search *"Skytrax Airline Reviews"* or *"Airline Travel Reviews Data"*) and place the CSV file(s) inside the `dataset/` folder:
-- Recommended filename: `dataset/skytrax_reviews.csv` (the loader in `src/data_loader.py` auto-detects any `.csv` in `dataset/` and normalizes common column-name variants across Kaggle uploads).
+> **Team Prerequisite (Every Member):** Raw data files (`dataset/*.csv`, `dataset/*.zip`) are excluded by `.gitignore`, so **each team member must download the dataset locally** before working on any issue. Make sure everyone on the team uses the **exact same CSV file** pinned in Story 1 so all metrics and train/val/test splits match.
+
+### Step-by-Step Download Instructions
+1. **Get the CSV:**
+   - **Option A (Kaggle Web UI):** Go to [kaggle.com/datasets](https://www.kaggle.com/datasets) and search for the team's chosen Skytrax dataset (e.g., *"Skytrax Airline Reviews"* or *"Airline Reviews"* containing review text, `recommended`, `overall_rating`, and the 6 sub-ratings). Click **Download**, unzip the archive if needed, and verify it is a single `.csv` file.
+   - **Option B (Kaggle CLI, optional):** Once the team pins a dataset slug, run:
+     ```bash
+     kaggle datasets download -d <owner/dataset-slug> -p dataset --unzip
+     ```
+   - **Option C (Team Mirror):** Download the pinned CSV from your team's shared Google Drive link (useful if a teammate already verified the exact Kaggle version).
+2. **Place it in `dataset/`:**
+   - Move/rename the file to `dataset/skytrax_reviews.csv` (note: `find_dataset_csv()` in `src/data_loader.py` automatically picks the first sorted `*.csv` inside `dataset/`, so keep only the canonical CSV in `dataset/`).
+3. **Verify locally (after installing dependencies in Section 5):**
+   ```bash
+   python scripts/run_smoke_test.py
+   ```
+   Confirm the output begins with `[Data] Found real dataset: ...` (and **not** `Using synthetic Skytrax reviews`).
 
 ### Expected Schema & Column Mapping
 Different Kaggle mirrors of Skytrax use slightly different column headers. `src/data_loader.py` standardizes common variations into:
@@ -166,14 +180,49 @@ See [PROJECT_SPEC.md](PROJECT_SPEC.md) for the exact 0–5 rubric, related-work 
 
 ---
 
-## 7. Ready-to-Assign GitHub Issues / 2–3 Day Team Plan
+## 7. Git Workflow: Conventional Commits & PR Titles
+
+To keep git history clean across all team members, follow **Conventional Commits** for **both commit messages and Pull Request (PR) titles**:
+
+```text
+<type>(<scope>): <short imperative description>
+```
+
+### Allowed Types & Recommended Scopes
+- **Types:**
+  - `feat`: new model, feature, evaluation plot, notebook section, or script capability
+  - `fix`: bug fix, leakage fix, schema parsing fix, or broken export/plot fix
+  - `docs`: `README.md`, `PROJECT_SPEC.md`, markdown explanations, or related-work writeup
+  - `refactor`: code cleanup/restructuring with no behavior change
+  - `test`: smoke tests or validation/submission checks
+  - `chore`: dependencies, `.gitignore`, repo maintenance, or figure/model artifacts
+- **Scopes (optional but encouraged):** `data`, `eda`, `baselines`, `models`, `eval`, `notebook`, `presentation`, `scripts`, `docs`
+
+### Commit & PR Title Examples
+- `feat(data): lock temporal split cutoff and verify column aliases`
+- `feat(baselines): tune TF-IDF and Metadata Bias hyperparameters on val set`
+- `feat(models): add overall_rating Ridge driver analysis across cabins`
+- `fix(data): prevent duplicate review leakage across stratified splits`
+- `docs(notebook): add Section 5 related work comparison`
+- `chore(submission): export verified workbook.html and video_url.txt`
+
+### PR & Branch Guidelines
+- **PR Titles:** Must match `<type>(<scope>): <short imperative description>` (this also keeps squash-merge commits consistent on `main`).
+- **Branch Names:** Use `<type>/<issue-id>-short-slug` (e.g., `feat/3-tune-baselines`, `fix/1-date-parsing`).
+- **Issue Linking:** Include `Closes #<issue_number>` (or `Part of #<issue_number>`) in the PR body so GitHub Issues/Sub-issues update automatically on merge.
+
+---
+
+## 8. Ready-to-Assign GitHub Issues / 2–3 Day Team Plan
 
 Copy or tell your coding agent in this repo to turn these into GitHub Issues for a 3–4 person team over 2–3 days:
 
-### Milestone 1 (Day 1 Morning): Repo, Data & EDA
-* **Issue #1 — Dataset Acquisition & Schema Verification (`dataset/`, `src/data_loader.py`)**
-  * Download Skytrax CSV into `dataset/`, run `data_loader.py`, verify missingness, duplicate reviews, date parsing, and target balance (`recommended`, `overall_rating`).
-  * Deliverable: Clean `processed` summary stats + verified temporal & random train/val/test splits (zero leakage).
+### Milestone 1 (Day 1 Morning): Canonical Data Spec & EDA
+*(Prerequisite before starting issues: every teammate clones the repo, installs `requirements.txt`, and downloads the pinned CSV into `dataset/` per Section 2.)*
+* **Issue #1 — Canonical Dataset Selection, Schema Audit & Split Specification (`src/data_loader.py`, `README.md`)** *(1–2 owners)*
+  * Pin the exact Kaggle Skytrax CSV version for the team (documenting source URL, raw row count, and target filename in `README.md` / the issue).
+  * Audit `load_skytrax_dataset()` on the real CSV: confirm column alias mapping, `"Trip Verified |"` prefix scrubbing into `verified`, deduplication keys, and `date_parsed` coverage.
+  * Lock down canonical `stratified` and `temporal` splits in `make_splits()` (zero cross-split duplicate leakage and strict exclusion of `overall_rating` + `SUBRATING_COLS` from Task 1) so all downstream stories evaluate on identical splits.
 * **Issue #2 — Exploratory Data Analysis & Visuals (`notebooks/workbook.ipynb`, `figures/`)**
   * Generate summary tables & plots: recommendation rate by airline (top/bottom 15), by `cabin_type`, by `traveller_type`, review length distributions, missing sub-rating patterns, and year-over-year trends (e.g., pre/during/post-2020).
 
