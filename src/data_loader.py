@@ -32,16 +32,18 @@ METADATA_COLS: List[str] = [
 TASK1_LEAKAGE_COLS: List[str] = [*SUBRATING_COLS, "overall_rating"]
 
 
-def assert_no_task1_leakage(feature_cols: Iterable[str]) -> None:
-    """Raise ValueError if any Task 1 feature list includes target or post-hoc rating columns."""
-    forbidden = set(TASK1_LEAKAGE_COLS) | {"recommended"}
+def assert_no_task1_leakage(feature_cols: Iterable[str], allow_target: bool = False) -> None:
+    """Raise ValueError if any Task 1 feature/DataFrame includes post-hoc rating columns (or target unless allowed)."""
+    forbidden = set(TASK1_LEAKAGE_COLS)
+    if not allow_target:
+        forbidden.add("recommended")
     leaked = sorted(forbidden.intersection(feature_cols))
     if leaked:
         raise ValueError(f"Task 1 anti-leakage violation! Forbidden columns present: {leaked}")
 
 
 def select_task1_dataframe(df: pd.DataFrame, include_target: bool = False) -> pd.DataFrame:
-    """Return a copy of df with all post-hoc rating columns removed for zero-leakage Task 1 modeling."""
+    """Return a copy of df with all post-hoc rating columns removed for rating-excluded Task 1 modeling."""
     drop_cols = list(TASK1_LEAKAGE_COLS)
     if not include_target:
         drop_cols.append("recommended")
@@ -153,21 +155,32 @@ def _extract_verified_and_clean_text(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def find_dataset_csv(dataset_dir: str | Path = "dataset") -> Optional[Path]:
-    """Return the first CSV (or single-CSV ZIP) file found in dataset_dir, or None."""
+    """Return the first CSV (or single-CSV ZIP) file found in dataset_dir or repo root fallback."""
     path = Path(dataset_dir)
-    if not path.exists():
-        return None
-    csv_files = sorted(path.glob("*.csv"))
-    if csv_files:
-        return csv_files[0]
-    zip_files = sorted(path.glob("*.zip"))
-    return zip_files[0] if zip_files else None
+    if path.exists():
+        csv_files = sorted(path.glob("*.csv"))
+        if csv_files:
+            return csv_files[0]
+        zip_files = sorted(path.glob("*.zip"))
+        if zip_files:
+            return zip_files[0]
+
+    # Fallback: check parent directory (e.g., Airline_review.csv placed at repo root)
+    parent = path.resolve().parent
+    root_csv = parent / "Airline_review.csv"
+    if root_csv.exists():
+        return root_csv
+    parent_csvs = sorted(parent.glob("*airline*review*.csv"))
+    if parent_csvs:
+        return parent_csvs[0]
+    return None
 
 
 def load_airline_reviews_dataset(
     csv_path: Optional[str | Path] = None,
     dataset_dir: str | Path = "dataset",
     deduplicate: bool = True,
+    deduplicate_review_text: bool = True,
 ) -> pd.DataFrame:
     """Load and standardize a Kaggle Airline Reviews CSV into canonical columns."""
     if csv_path is None:
@@ -230,8 +243,45 @@ def load_airline_reviews_dataset(
 
     if deduplicate:
         df = df.drop_duplicates(subset=["airline", "full_text"]).reset_index(drop=True)
+        if deduplicate_review_text:
+            df = df.drop_duplicates(subset=["airline", "review_text"]).reset_index(drop=True)
 
     return df
+
+
+RECOMMENDATION_MASK_PATTERN = re.compile(
+    r"""
+    (?:
+        \b(?:i|we)\s+(?:would|will|do|did|can|could)?\s*(?:not|n['’]t|never|definitely|highly|strongly|certainly|absolutely|totally|really)?\s*(?:not\s+)?recommend(?:ed|ing|s)?(?:\s+(?:this|the|that)?\s*(?:airline|carrier|flight|them|it))?\b
+        | \b(?:would|will|do|did|can|could)\s+(?:not|n['’]t|never|definitely|highly|strongly)?\s*(?:not\s+)?recommend(?:ed|ing|s)?(?:\s+(?:this|the|that)?\s*(?:airline|carrier|flight|them|it))?\b
+        | \b(?:not|never|highly|strongly|definitely)\s+recommend(?:ed|ing)?\b
+        | \brecommend(?:ed|ing)?\s+(?:this\s+airline|them|it|flying\s+with)\b
+        | \b(?:(?:i|we)\s+)?(?:will\s+never|would\s+never|will\s+not|would\s+not|won['’]t|wouldn['’]t|never)\s+(?:ever\s+)?fly(?:\s+(?:with\s+)?(?:them|this\s+airline|this\s+carrier))?(?:\s+again)?\b
+        | \b(?:stay\s+away(?:\s+from(?:\s+(?:this\s+airline|them))?)?|avoid\s+(?:this\s+airline|flying\s+with\s+them|them\s+at\s+all\s+costs))\b
+    )
+    """,
+    flags=re.IGNORECASE | re.VERBOSE,
+)
+
+
+def mask_recommendation_language(
+    texts: pd.Series,
+    pattern: re.Pattern[str] = RECOMMENDATION_MASK_PATTERN,
+) -> Tuple[pd.Series, pd.Series]:
+    """
+    Remove narrow explicit recommendation and boycott phrases from review text
+    without substituting a mask token (avoiding mask-token frequency leakage).
+
+    Returns (masked_texts, changed_mask).
+    """
+    orig_norm = texts.fillna("").astype(str).str.replace(r"\s+", " ", regex=True).str.strip()
+    masked = (
+        orig_norm.str.replace(pattern, " ", regex=True)
+        .str.replace(r"\s+", " ", regex=True)
+        .str.strip()
+    )
+    changed = masked != orig_norm
+    return masked, changed
 
 
 def make_synthetic_airline_reviews(n_samples: int = 1200, seed: int = 42) -> pd.DataFrame:

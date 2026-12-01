@@ -13,7 +13,7 @@ from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from .data_loader import SUBRATING_COLS
+from .data_loader import SUBRATING_COLS, assert_no_task1_leakage
 
 DOMAIN_LEXICONS: Dict[str, List[str]] = {
     "lex_delay_cancel": [
@@ -26,21 +26,48 @@ DOMAIN_LEXICONS: Dict[str, List[str]] = {
 }
 
 
-def extract_domain_features(df: pd.DataFrame, text_col: str = "full_text") -> np.ndarray:
+def extract_domain_features(
+    df: pd.DataFrame,
+    text_col: str = "full_text",
+    mode: str = "all",
+) -> np.ndarray:
     """Compute lightweight, interpretable text & aviation pain-point features."""
     texts = df[text_col].fillna("").astype(str)
     lowered = texts.str.lower()
 
-    feats = []
-    feats.append(np.log1p(texts.str.len()).to_numpy())
-    feats.append(np.log1p(texts.str.split().str.len()).to_numpy())
-    feats.append(texts.str.count("!").to_numpy())
-
+    length_feats = [
+        np.log1p(texts.str.len()).to_numpy(),
+        np.log1p(texts.str.split().str.len()).to_numpy(),
+        texts.str.count("!").to_numpy(),
+    ]
+    lexicon_feats = []
     for terms in DOMAIN_LEXICONS.values():
         pattern = r"\b(?:" + "|".join(re.escape(t) for t in terms) + r")\b"
-        feats.append(lowered.str.count(pattern).to_numpy())
+        lexicon_feats.append(lowered.str.count(pattern).to_numpy())
+
+    if mode == "all":
+        feats = length_feats + lexicon_feats
+    elif mode == "lexicon_only":
+        feats = lexicon_feats
+    elif mode == "length_only":
+        feats = length_feats
+    else:
+        raise ValueError(f"Unknown domain feature mode '{mode}'.")
 
     return np.column_stack(feats).astype(float)
+
+
+def get_domain_feature_names(mode: str = "all") -> List[str]:
+    """Return ordered names corresponding to extract_domain_features()."""
+    length_names = ["log_char_len", "log_word_len", "exclamation_count"]
+    lex_names = list(DOMAIN_LEXICONS.keys())
+    if mode == "all":
+        return length_names + lex_names
+    if mode == "lexicon_only":
+        return lex_names
+    if mode == "length_only":
+        return length_names
+    raise ValueError(f"Unknown domain feature mode '{mode}'.")
 
 
 class HybridRecommendationClassifier:
@@ -54,9 +81,19 @@ class HybridRecommendationClassifier:
         ngram_range: tuple[int, int] = (1, 2),
         min_df: int = 3,
         C: float = 2.0,
+        use_metadata: bool = True,
+        use_tfidf: bool = True,
+        use_domain: bool = True,
+        domain_mode: str = "all",
     ) -> None:
+        if not (use_metadata or use_tfidf or use_domain):
+            raise ValueError("At least one of use_metadata, use_tfidf, or use_domain must be True.")
         self.cat_cols = cat_cols or ["airline", "cabin_type", "traveller_type", "verified"]
         self.text_col = text_col
+        self.use_metadata = use_metadata
+        self.use_tfidf = use_tfidf
+        self.use_domain = use_domain
+        self.domain_mode = domain_mode
         self.encoder = OneHotEncoder(handle_unknown="ignore")
         self.vectorizer = TfidfVectorizer(
             max_features=max_features,
@@ -69,17 +106,34 @@ class HybridRecommendationClassifier:
         self.clf = LogisticRegression(C=C, max_iter=1500)
 
     def _build_features(self, df: pd.DataFrame, fit: bool) -> csr_matrix:
-        if fit:
-            X_cat = self.encoder.fit_transform(df[self.cat_cols])
-            X_txt = self.vectorizer.fit_transform(df[self.text_col].fillna(""))
-            X_dom = self.scaler.fit_transform(extract_domain_features(df, self.text_col))
-        else:
-            X_cat = self.encoder.transform(df[self.cat_cols])
-            X_txt = self.vectorizer.transform(df[self.text_col].fillna(""))
-            X_dom = self.scaler.transform(extract_domain_features(df, self.text_col))
-        return hstack([X_cat, X_txt, csr_matrix(X_dom)]).tocsr()
+        blocks = []
+        if self.use_metadata:
+            X_cat = self.encoder.fit_transform(df[self.cat_cols]) if fit else self.encoder.transform(df[self.cat_cols])
+            blocks.append(X_cat)
+        if self.use_tfidf:
+            texts = df[self.text_col].fillna("")
+            X_txt = self.vectorizer.fit_transform(texts) if fit else self.vectorizer.transform(texts)
+            blocks.append(X_txt)
+        if self.use_domain:
+            dom_raw = extract_domain_features(df, self.text_col, mode=self.domain_mode)
+            X_dom = self.scaler.fit_transform(dom_raw) if fit else self.scaler.transform(dom_raw)
+            blocks.append(csr_matrix(X_dom))
+        return hstack(blocks).tocsr() if len(blocks) > 1 else blocks[0].tocsr()
+
+    def get_feature_names(self) -> List[str]:
+        """Return aligned feature names across all enabled blocks."""
+        names: List[str] = []
+        if self.use_metadata:
+            names.extend([f"meta:{n}" for n in self.encoder.get_feature_names_out(self.cat_cols)])
+        if self.use_tfidf:
+            names.extend([f"tfidf:{n}" for n in self.vectorizer.get_feature_names_out()])
+        if self.use_domain:
+            names.extend([f"dom:{n}" for n in get_domain_feature_names(self.domain_mode)])
+        return names
 
     def fit(self, df: pd.DataFrame, target_col: str = "recommended") -> "HybridRecommendationClassifier":
+        if target_col == "recommended":
+            assert_no_task1_leakage(df.columns, allow_target=True)
         X = self._build_features(df, fit=True)
         self.clf.fit(X, df[target_col].to_numpy())
         return self
@@ -130,6 +184,8 @@ class AirlineSegmentLatentFactor:
         return 1.0 / (1.0 + np.exp(-z_clip))
 
     def fit(self, df: pd.DataFrame, target_col: str = "recommended") -> "AirlineSegmentLatentFactor":
+        if target_col == "recommended":
+            assert_no_task1_leakage(df.columns, allow_target=True)
         rng = np.random.default_rng(self.seed)
         airlines = df["airline"].astype(str).tolist()
         segs = self._make_segment(df).tolist()
@@ -195,10 +251,13 @@ def analyze_subrating_drivers(
     group_col: Optional[str] = None,
     min_group_size: int = 50,
     target_col: str = "recommended",
+    include_missing_indicators: bool = True,
+    C: float = 1.0,
 ) -> pd.DataFrame:
     """
     Task 2 diagnostic helper: fit standardized L2 Logistic Regression over numeric
-    sub-ratings to measure aspect importance overall or per segment (e.g. cabin_type).
+    sub-ratings (plus missingness indicators by default) to measure aspect importance
+    overall or per segment (e.g. cabin_type, traveller_type).
     """
     available_cols = [c for c in SUBRATING_COLS if c in df.columns]
     if not available_cols:
@@ -207,13 +266,19 @@ def analyze_subrating_drivers(
     def _fit_group(sub: pd.DataFrame, label: str) -> Optional[Dict[str, float]]:
         if len(sub) < min_group_size or sub[target_col].nunique() < 2:
             return None
-        imputer = SimpleImputer(strategy="median")
+        raw_vals = sub[available_cols]
+        imputer = SimpleImputer(strategy="median", keep_empty_features=True)
         scaler = StandardScaler()
-        X = scaler.fit_transform(imputer.fit_transform(sub[available_cols]))
-        clf = LogisticRegression(C=1.0, max_iter=1000)
+        X_num = scaler.fit_transform(imputer.fit_transform(raw_vals))
+        if include_missing_indicators:
+            miss_ind = raw_vals.isna().to_numpy(dtype=float)
+            X = np.hstack([X_num, miss_ind])
+        else:
+            X = X_num
+        clf = LogisticRegression(C=C, max_iter=1000)
         clf.fit(X, sub[target_col].to_numpy())
         row: Dict[str, float] = {"segment": label, "n_samples": float(len(sub))}
-        for col, coef in zip(available_cols, clf.coef_[0]):
+        for col, coef in zip(available_cols, clf.coef_[0][: len(available_cols)]):
             row[col] = float(coef)
         return row
 
@@ -225,6 +290,46 @@ def analyze_subrating_drivers(
     else:
         for group_val, sub_df in df.groupby(group_col):
             res = _fit_group(sub_df, str(group_val))
+            if res is not None:
+                rows.append(res)
+
+    return pd.DataFrame(rows)
+
+
+def analyze_subrating_bivariate(
+    df: pd.DataFrame,
+    group_col: Optional[str] = None,
+    min_group_size: int = 50,
+    target_col: str = "recommended",
+) -> pd.DataFrame:
+    """
+    Compute pairwise Pearson correlations between each numeric sub-rating and target
+    (ignoring missing values pairwise) to complement multivariate logistic coefficients.
+    """
+    available_cols = [c for c in SUBRATING_COLS if c in df.columns]
+    if not available_cols:
+        raise ValueError("No sub-rating columns found in DataFrame.")
+
+    def _corr_group(sub: pd.DataFrame, label: str) -> Optional[Dict[str, float]]:
+        if len(sub) < min_group_size or sub[target_col].nunique() < 2:
+            return None
+        row: Dict[str, float] = {"segment": label, "n_samples": float(len(sub))}
+        for col in available_cols:
+            valid = sub[[col, target_col]].dropna()
+            if len(valid) >= 20 and valid[col].nunique() > 1 and valid[target_col].nunique() > 1:
+                row[col] = float(valid[col].corr(valid[target_col]))
+            else:
+                row[col] = float("nan")
+        return row
+
+    rows: List[Dict[str, float]] = []
+    if group_col is None:
+        res = _corr_group(df, "All Reviews")
+        if res is not None:
+            rows.append(res)
+    else:
+        for group_val, sub_df in df.groupby(group_col):
+            res = _corr_group(sub_df, str(group_val))
             if res is not None:
                 rows.append(res)
 

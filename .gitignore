@@ -15,6 +15,7 @@ Thumbs.db
 .idea/
 
 # Large local datasets & raw downloads (keep .gitkeep)
+/Airline_review.csv
 dataset/*.csv
 dataset/*.json
 dataset/*.tsv

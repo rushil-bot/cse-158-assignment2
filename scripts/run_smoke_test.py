@@ -23,10 +23,12 @@ from src.baselines import (  # noqa: E402
     TfidfTextClassifier,
 )
 from src.data_loader import (  # noqa: E402
+    assert_no_task1_leakage,
     find_dataset_csv,
     load_airline_reviews_dataset,
     make_splits,
     make_synthetic_airline_reviews,
+    select_task1_dataframe,
 )
 from src.evaluate import (  # noqa: E402
     compute_classification_metrics,
@@ -63,6 +65,12 @@ def main() -> None:
     train_df, val_df, test_df = make_splits(df, strategy=args.strategy)
     print(f"[Split:{args.strategy}] train={len(train_df)}, val={len(val_df)}, test={len(test_df)}")
 
+    # Strip post-hoc numeric ratings before passing splits into Task 1 classifiers
+    train_t1 = select_task1_dataframe(train_df, include_target=True)
+    test_t1 = select_task1_dataframe(test_df, include_target=True)
+    assert_no_task1_leakage(train_t1.columns, allow_target=True)
+    assert_no_task1_leakage(test_t1.columns, allow_target=True)
+
     models = {
         "Majority": MajorityBaseline(),
         "Airline Rate": AirlineRateBaseline(smoothing=10.0),
@@ -72,20 +80,20 @@ def main() -> None:
         "Hybrid (Meta+TFIDF+Lex)": HybridRecommendationClassifier(max_features=10000, min_df=2, C=2.0),
     }
 
-    y_test = test_df["recommended"].to_numpy()
+    y_test = test_t1["recommended"].to_numpy()
     rows = []
     probs_map = {}
 
     for name, model in models.items():
-        model.fit(train_df)
-        probs = model.predict_proba(test_df)
+        model.fit(train_t1)
+        probs = model.predict_proba(test_t1)
         probs_map[name] = probs
         metrics = compute_classification_metrics(y_test, probs)
         metrics["model"] = name
         rows.append(metrics)
 
     results_df = pd.DataFrame(rows)[["model", "roc_auc", "pr_auc", "accuracy", "f1_macro", "log_loss"]]
-    print("\n=== Task 1: Zero-Leakage Recommendation Prediction (Test Set) ===")
+    print("\n=== Task 1: Rating-Excluded Recommendation Prediction (Test Set) ===")
     print(results_df.to_string(index=False, float_format=lambda v: f"{v:.4f}"))
 
     if "overall_rating" in train_df.columns and train_df["overall_rating"].notna().sum() > 50:
@@ -98,7 +106,7 @@ def main() -> None:
         print({k: round(v, 4) for k, v in reg_metrics.items()})
 
     print("\n=== Segment Validity Check (Hybrid Model by cabin_type) ===")
-    seg_df = evaluate_by_segment(test_df, probs_map["Hybrid (Meta+TFIDF+Lex)"], segment_col="cabin_type", min_count=10)
+    seg_df = evaluate_by_segment(test_t1, probs_map["Hybrid (Meta+TFIDF+Lex)"], segment_col="cabin_type", min_count=10)
     print(seg_df.to_string(index=False, float_format=lambda v: f"{v:.4f}"))
 
     tfidf_model = models["TF-IDF + LR"]

@@ -10,6 +10,8 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression, Ridge
 from sklearn.preprocessing import OneHotEncoder
 
+from .data_loader import assert_no_task1_leakage
+
 
 class MajorityBaseline:
     """Predicts the training set positive rate for every example."""
@@ -18,6 +20,8 @@ class MajorityBaseline:
         self.pos_rate_: float = 0.5
 
     def fit(self, df: pd.DataFrame, target_col: str = "recommended") -> "MajorityBaseline":
+        if target_col == "recommended":
+            assert_no_task1_leakage(df.columns, allow_target=True)
         self.pos_rate_ = float(df[target_col].mean())
         return self
 
@@ -37,6 +41,8 @@ class AirlineRateBaseline:
         self.airline_rates_: dict[str, float] = {}
 
     def fit(self, df: pd.DataFrame, target_col: str = "recommended") -> "AirlineRateBaseline":
+        if target_col == "recommended":
+            assert_no_task1_leakage(df.columns, allow_target=True)
         self.global_rate_ = float(df[target_col].mean())
         grouped = df.groupby("airline")[target_col].agg(["sum", "count"])
         smoothed = (grouped["sum"] + self.smoothing * self.global_rate_) / (
@@ -66,6 +72,8 @@ class MetadataBiasClassifier:
         self.clf = LogisticRegression(C=C, max_iter=1000)
 
     def fit(self, df: pd.DataFrame, target_col: str = "recommended") -> "MetadataBiasClassifier":
+        if target_col == "recommended":
+            assert_no_task1_leakage(df.columns, allow_target=True)
         X = self.encoder.fit_transform(df[self.cat_cols])
         self.clf.fit(X, df[target_col].to_numpy())
         return self
@@ -100,6 +108,8 @@ class TfidfTextClassifier:
         self.clf = LogisticRegression(C=C, max_iter=1000)
 
     def fit(self, df: pd.DataFrame, target_col: str = "recommended") -> "TfidfTextClassifier":
+        if target_col == "recommended":
+            assert_no_task1_leakage(df.columns, allow_target=True)
         X = self.vectorizer.fit_transform(df[self.text_col].fillna(""))
         self.clf.fit(X, df[target_col].to_numpy())
         return self
@@ -122,8 +132,12 @@ class TfidfRatingRegressor:
         ngram_range: tuple[int, int] = (1, 2),
         min_df: int = 3,
         alpha: float = 2.0,
+        min_rating: float = 1.0,
+        max_rating: float = 9.0,
     ) -> None:
         self.text_col = text_col
+        self.min_rating = min_rating
+        self.max_rating = max_rating
         self.vectorizer = TfidfVectorizer(
             max_features=max_features,
             ngram_range=ngram_range,
@@ -141,4 +155,4 @@ class TfidfRatingRegressor:
 
     def predict(self, df: pd.DataFrame) -> np.ndarray:
         X = self.vectorizer.transform(df[self.text_col].fillna(""))
-        return np.clip(self.reg.predict(X), 1.0, 10.0)
+        return np.clip(self.reg.predict(X), self.min_rating, self.max_rating)
