@@ -1,0 +1,422 @@
+{
+  "dataset": {
+    "raw_rows": 23171,
+    "dedup_rows": 23046,
+    "pos_rate": 0.3383,
+    "date_min": "2002-01-06",
+    "date_max": "2023-07-27",
+    "date_flown_missing": 3754,
+    "review_date_missing": 0
+  },
+  "splits": {
+    "stratified": {
+      "n_train": 14979,
+      "n_val": 3457,
+      "n_test": 4610,
+      "pos_train": 0.3383,
+      "pos_val": 0.3384,
+      "pos_test": 0.3384
+    },
+    "temporal": {
+      "n_train": 14980,
+      "n_val": 3457,
+      "n_test": 4609,
+      "pos_train": 0.3877,
+      "pos_val": 0.2577,
+      "pos_test": 0.2384,
+      "range_train": [
+        "2002-01-06",
+        "2022-06-29"
+      ],
+      "range_val": [
+        "2022-06-29",
+        "2023-02-15"
+      ],
+      "range_test": [
+        "2023-02-15",
+        "2023-07-27"
+      ],
+      "boundary_dates": {
+        "2022-06-29": {
+          "train_rows": 6,
+          "val_rows": 1
+        },
+        "2023-02-15": {
+          "val_rows": 9,
+          "test_rows": 3
+        }
+      },
+      "unseen_airlines_in_test": 47,
+      "unseen_airline_test_rows": 2793,
+      "tfidf_vs_hybrid_roc_auc_ci95": [
+        -0.0013,
+        0.0018
+      ],
+      "tfidf_vs_hybrid_pr_auc_ci95": [
+        -0.0006,
+        0.006
+      ]
+    }
+  },
+  "validation_tuning": {
+    "stratified": {
+      "Airline Rate": {
+        "smoothing": 5.0,
+        "val_log_loss": 0.5587
+      },
+      "Metadata Bias (LR)": {
+        "C": 0.5,
+        "val_roc_auc": 0.7759
+      },
+      "Airline-Segment LF": {
+        "n_factors": 12,
+        "reg": 0.05,
+        "val_roc_auc": 0.7749
+      },
+      "TF-IDF + LR": {
+        "C": 2.0,
+        "max_features": 20000,
+        "val_roc_auc": 0.9687
+      },
+      "Hybrid (Meta+TFIDF+Lex)": {
+        "C": 4.0,
+        "max_features": 20000,
+        "val_roc_auc": 0.975
+      },
+      "TF-IDF + Ridge (Rating)": {
+        "alpha": 5.0,
+        "val_rmse": 2.1068
+      }
+    },
+    "temporal": {
+      "Airline Rate": {
+        "smoothing": 5.0,
+        "val_log_loss": 0.5477
+      },
+      "Metadata Bias (LR)": {
+        "C": 5.0,
+        "val_roc_auc": 0.6735
+      },
+      "Airline-Segment LF": {
+        "n_factors": 8,
+        "reg": 0.05,
+        "val_roc_auc": 0.6854
+      },
+      "TF-IDF + LR": {
+        "C": 2.0,
+        "max_features": 20000,
+        "val_roc_auc": 0.9774
+      },
+      "Hybrid (Meta+TFIDF+Lex)": {
+        "C": 4.0,
+        "max_features": 20000,
+        "val_roc_auc": 0.9762
+      },
+      "TF-IDF + Ridge (Rating)": {
+        "alpha": 5.0,
+        "val_rmse": 1.9175
+      }
+    }
+  },
+  "error_analysis_themes": {
+    "TN": {
+      "count": 2916,
+      "mean_prob": 0.0565,
+      "mean_confidence": 0.9435,
+      "median_words": 118.0,
+      "mixed_cue_rate": 0.5761,
+      "lex_delay_cancel_rate": 0.642,
+      "lex_baggage_rate": 0.3409,
+      "lex_seat_legroom_rate": 0.0957,
+      "lex_crew_service_rate": 0.1602,
+      "lex_fees_refund_rate": 0.2647
+    },
+    "FP": {
+      "count": 134,
+      "mean_prob": 0.7285,
+      "mean_confidence": 0.7285,
+      "median_words": 117.0,
+      "mixed_cue_rate": 0.7537,
+      "lex_delay_cancel_rate": 0.3433,
+      "lex_baggage_rate": 0.1343,
+      "lex_seat_legroom_rate": 0.2015,
+      "lex_crew_service_rate": 0.4478,
+      "lex_fees_refund_rate": 0.0746
+    },
+    "FN": {
+      "count": 190,
+      "mean_prob": 0.2535,
+      "mean_confidence": 0.7465,
+      "median_words": 102.0,
+      "mixed_cue_rate": 0.6474,
+      "lex_delay_cancel_rate": 0.4526,
+      "lex_baggage_rate": 0.3,
+      "lex_seat_legroom_rate": 0.1737,
+      "lex_crew_service_rate": 0.1789,
+      "lex_fees_refund_rate": 0.1526
+    },
+    "TP": {
+      "count": 1370,
+      "mean_prob": 0.905,
+      "mean_confidence": 0.905,
+      "median_words": 80.0,
+      "mixed_cue_rate": 0.6248,
+      "lex_delay_cancel_rate": 0.2672,
+      "lex_baggage_rate": 0.2161,
+      "lex_seat_legroom_rate": 0.1774,
+      "lex_crew_service_rate": 0.4788,
+      "lex_fees_refund_rate": 0.0482
+    }
+  },
+  "robustness_masking": {
+    "train_masked_count": 2063,
+    "train_masked_pct": 13.77,
+    "test_masked_count": 574,
+    "test_masked_pct": 12.45,
+    "test_masked_pos_rate": 0.1847,
+    "top_pos_orig": [
+      {
+        "term": "good",
+        "weight": 7.930446991728414
+      },
+      {
+        "term": "thank",
+        "weight": 7.118941444311944
+      },
+      {
+        "term": "excellent",
+        "weight": 6.544168557221769
+      },
+      {
+        "term": "great",
+        "weight": 6.324840235529448
+      },
+      {
+        "term": "nice",
+        "weight": 5.512931051565079
+      },
+      {
+        "term": "professional",
+        "weight": 5.462950140605848
+      },
+      {
+        "term": "smooth",
+        "weight": 5.1914879713265725
+      },
+      {
+        "term": "best",
+        "weight": 5.036095466095061
+      },
+      {
+        "term": "comfortable",
+        "weight": 4.956658602427242
+      },
+      {
+        "term": "friendly",
+        "weight": 4.775014216799591
+      },
+      {
+        "term": "amazing",
+        "weight": 4.724156124146032
+      },
+      {
+        "term": "pleasant",
+        "weight": 4.510105330884742
+      }
+    ],
+    "top_neg_orig": [
+      {
+        "term": "worst",
+        "weight": -7.936755090780421
+      },
+      {
+        "term": "rude",
+        "weight": -4.62511214667624
+      },
+      {
+        "term": "poor",
+        "weight": -4.550951832846736
+      },
+      {
+        "term": "terrible",
+        "weight": -4.543208732762744
+      },
+      {
+        "term": "hours",
+        "weight": -4.516530358678812
+      },
+      {
+        "term": "told",
+        "weight": -4.477677080872556
+      },
+      {
+        "term": "avoid",
+        "weight": -4.256411367407066
+      },
+      {
+        "term": "uncomfortable",
+        "weight": -3.6756829661861548
+      },
+      {
+        "term": "horrible",
+        "weight": -3.608297741006524
+      },
+      {
+        "term": "airline",
+        "weight": -3.324854132397436
+      },
+      {
+        "term": "customer",
+        "weight": -3.2963237542643364
+      },
+      {
+        "term": "disappointed",
+        "weight": -3.285412120135217
+      }
+    ],
+    "top_pos_masked": [
+      {
+        "term": "good",
+        "weight": 7.859596890666184
+      },
+      {
+        "term": "thank",
+        "weight": 7.141977634940642
+      },
+      {
+        "term": "excellent",
+        "weight": 6.755290136974314
+      },
+      {
+        "term": "great",
+        "weight": 6.516073115242692
+      },
+      {
+        "term": "nice",
+        "weight": 5.532881989625825
+      },
+      {
+        "term": "professional",
+        "weight": 5.487129855560038
+      },
+      {
+        "term": "smooth",
+        "weight": 5.14287549184415
+      },
+      {
+        "term": "best",
+        "weight": 5.101636480923104
+      },
+      {
+        "term": "comfortable",
+        "weight": 5.094975418459889
+      },
+      {
+        "term": "friendly",
+        "weight": 4.754332820076153
+      },
+      {
+        "term": "amazing",
+        "weight": 4.733602884667214
+      },
+      {
+        "term": "pleasant",
+        "weight": 4.595417584582815
+      }
+    ],
+    "top_neg_masked": [
+      {
+        "term": "worst",
+        "weight": -8.12568218877795
+      },
+      {
+        "term": "hours",
+        "weight": -4.70414126312499
+      },
+      {
+        "term": "rude",
+        "weight": -4.691357535586964
+      },
+      {
+        "term": "terrible",
+        "weight": -4.634506331907086
+      },
+      {
+        "term": "told",
+        "weight": -4.607805525563411
+      },
+      {
+        "term": "poor",
+        "weight": -4.60178960223108
+      },
+      {
+        "term": "horrible",
+        "weight": -3.721946261535657
+      },
+      {
+        "term": "avoid",
+        "weight": -3.6901376167597397
+      },
+      {
+        "term": "uncomfortable",
+        "weight": -3.6868415228998788
+      },
+      {
+        "term": "airline",
+        "weight": -3.3144642512317493
+      },
+      {
+        "term": "delayed",
+        "weight": -3.298670119610338
+      },
+      {
+        "term": "cancelled",
+        "weight": -3.2863385725777223
+      }
+    ],
+    "examples": [
+      {
+        "recommended": 0,
+        "airline": "Rwandair",
+        "original_excerpt": "\"never ever fly Rwandair\" Johannesburg to Abuja via Kigali. I was supposed to fly as per my boarding passes attached, we were notified that there is a flight delay and we won't make our connection, a promise was made that our bags will be o",
+        "masked_excerpt": "\" Rwandair\" Johannesburg to Abuja via Kigali. I was supposed to fly as per my boarding passes attached, we were notified that there is a flight delay and we won't make our connection, a promise was made that our bags will be offloaded and b"
+      },
+      {
+        "recommended": 0,
+        "airline": "TAME",
+        "original_excerpt": "\"highly recommend against flying with TAME\" Flew New York JFK to Quito. This airline was so bad I felt it a moral obligation to find a site such as this to post a review. Their planes are straight from the 70's. Let's start with checking in",
+        "masked_excerpt": "\" against flying with TAME\" Flew New York JFK to Quito. This airline was so bad I felt it a moral obligation to find a site such as this to post a review. Their planes are straight from the 70's. Let's start with checking in. I was travelli"
+      },
+      {
+        "recommended": 0,
+        "airline": "Ravn Alaska",
+        "original_excerpt": "\"never be using Ravn again\" Ravn Alaska is so frustrating. First off, your carry-on items will all pretty much have to be checked, unless they're tiny. So my husband and I 'short-checked' our carry-on bags to our next airline, since the nex",
+        "masked_excerpt": "\"never be using Ravn again\" Ravn Alaska is so frustrating. First off, your carry-on items will all pretty much have to be checked, unless they're tiny. So my husband and I 'short-checked' our carry-on bags to our next airline, since the nex"
+      },
+      {
+        "recommended": 0,
+        "airline": "Alitalia",
+        "original_excerpt": "\"the rudest staff\" Montenegro to Cairo via Rome. Worst airline I've ever taken and the rudest staff on and off the plane. I heard so many bad things about Alitalia before but never thought it would be this bad. After a 6 hour delay, they di",
+        "masked_excerpt": "\"the rudest staff\" Montenegro to Cairo via Rome. Worst airline I've ever taken and the rudest staff on and off the plane. I heard so many bad things about Alitalia before but never thought it would be this bad. After a 6 hour delay, they di"
+      },
+      {
+        "recommended": 0,
+        "airline": "SmartWings",
+        "original_excerpt": "SmartWings customer review Prague to Venice. Unfortunately I didn't come across this website until the night prior to departure. Flight was delayed by 7 hours. As compensation I was given a voucher with sufficient value to buy a single muff",
+        "masked_excerpt": "SmartWings customer review Prague to Venice. Unfortunately I didn't come across this website until the night prior to departure. Flight was delayed by 7 hours. As compensation I was given a voucher with sufficient value to buy a single muff"
+      },
+      {
+        "recommended": 0,
+        "airline": "Lynx Air",
+        "original_excerpt": "\"utter disorganization was on full display\" Our expectations of this airline were low, expecting a low frills experience. Not only were our low expectations not met, but their utter disorganization was on full display. Our story echoes othe",
+        "masked_excerpt": "\"utter disorganization was on full display\" Our expectations of this airline were low, expecting a low frills experience. Not only were our low expectations not met, but their utter disorganization was on full display. Our story echoes othe"
+      }
+    ]
+  },
+  "subrating_disagreement": {
+    "high_subrating_not_rec_count": 66,
+    "low_subrating_rec_count": 138,
+    "high_not_rec_delay_rate": 0.4545,
+    "overall_delay_rate": 0.4827
+  }
+}

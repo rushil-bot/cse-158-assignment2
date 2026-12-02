@@ -36,11 +36,11 @@ Sections can be reordered if the structure is unmistakable:
 
 ## 2. How to Hit 5/5 in Every Section (`juhibhojani/airline-reviews`)
 
-1. **Zero-Leakage Discipline + Temporal Split:**
-   - Many public Kaggle notebooks accidentally leak `overall_rating` or sub-ratings when predicting `recommended` from text, inflating AUC artificially. Explicitly proving **both** random stratified split (`14,981` / `3,458` / `4,610`) *and* **chronological temporal split** (`14,982` / `3,457` / `4,610`, where the positive rate shifts from 33.8% overall to 23.9% in the newest test slice) immediately signals rigor to peer graders.
+1. **Rating-Exclusion Discipline + Temporal Split:**
+   - Many public Kaggle notebooks accidentally leak `overall_rating` or sub-ratings when predicting `recommended` from text, inflating AUC artificially. Evaluating **both** a random stratified split (`14,979` / `3,457` / `4,610`, `33.83%–33.84%` pos) *and* a **chronological temporal split** (`14,980` [`38.77%` pos] / `3,457` [`25.77%` pos] / `4,609` [`23.84%` pos]) with stripped Task 1 DataFrames demonstrates clear methodological rigor.
 2. **Explicit Two-Stage Story ("Prediction" + "Explanation"):**
-   - **Stage 1 (Prediction):** Predict `recommended` strictly from text (`Review_Title` + `Review`) + pre-flight metadata (`airline`, `cabin_type`, `traveller_type`, `route`, `aircraft`, `verified`). Compare Majority → Airline Rate → Metadata Bias → Airline-Segment Latent Factor → TF-IDF + Logistic/Ridge → Hybrid Model.
-   - **Stage 2 (Driver Attribution & Error Analysis):** Use the **7 numeric sub-ratings** (`seat_comfort`, `cabin_service`, `food_beverages`, `inflight_entertainment`, `ground_service`, `wifi_connectivity`, `value_for_money`) to model *which service aspect drives recommendations* across segments (`Economy Class` vs. `Business Class`/`First Class`; `Business` vs. Leisure), and inspect **disagreement cases** (high sub-ratings yet `recommended=0`, or low sub-ratings yet `recommended=1`) via text n-grams!
+   - **Stage 1 (Prediction):** Predict `recommended` strictly from text (`Review_Title` + `Review`) + context metadata (`airline`, `cabin_type`, `traveller_type`, `verified` in Task 1 models; `route` and `aircraft` retained in the canonical schema). Compare Majority → Airline Rate → Metadata Bias → Airline-Segment Latent Factor → TF-IDF + Logistic Regression → Hybrid Model. *(Note: `TfidfVectorizer(..., stop_words="english")` removes negation words such as `"not"`, `"no"`, and `"never"`, a documented representation limitation.)*
+   - **Stage 2 (Driver Attribution & Error Analysis):** Use `TfidfRatingRegressor` (`overall_rating` 1–9, clipped to `[1, 9]`) and the **7 numeric sub-ratings** (`seat_comfort`, `cabin_service`, `food_beverages`, `inflight_entertainment`, `ground_service`, `wifi_connectivity`, `value_for_money`) to model *which service aspects are most strongly associated with recommendations* across segments (`Economy Class` vs. `Business Class`/`First Class`; `Business` vs. Leisure), and inspect **disagreement cases** (high sub-ratings yet `recommended=0`, or low sub-ratings yet `recommended=1`).
 3. **Course-Grounded Formulations:**
    - Write out the exact loss functions in the notebook and slides:
      - Logistic Regression with L2 regularization:
@@ -56,12 +56,12 @@ Sections can be reordered if the structure is unmistakable:
 ## 3. Data Leakage & Preprocessing Checklist (`Airline_review.csv`)
 
 Before finalizing any metrics, verify all of these in `workbook.ipynb`:
-- [x] **No rating leakage in Task 1:** `overall_rating` (`1–9` numeric, `'n'` → NaN) and all 7 sub-ratings (`seat_comfort`, `cabin_service`, `food_beverages`, `inflight_entertainment`, `ground_service`, `wifi_connectivity`, `value_for_money`) are **excluded** from `X` in Task 1.
-- [x] **Verified flag & text prefix handling:** `Airline_review.csv` includes an explicit `Verified` boolean (`12,319` verified vs. `10,730` not verified), and `data_loader.py` also strips any residual `"Trip Verified |"` / `"Not Verified |"` prefix from `Review` so it cannot act as a spurious TF-IDF token.
-- [x] **Date parsing completeness:** `Review Date` contains ordinal suffixes (`1st`, `2nd`, `3rd`, `11th`); `data_loader.py` strips ordinal suffixes before parsing, achieving `0` missing dates across `23,049` rows (`2002-01-06` to `2023-07-27`).
-- [ ] **Vectorizer fit on train only:** `TfidfVectorizer.fit_transform(X_train)` and `.transform(X_val)` / `.transform(X_test)` — never fit on the full dataset.
-- [ ] **Missing sub-ratings handling:** In `Airline_review.csv`, `wifi_connectivity` (`74.3%`), `inflight_entertainment` (`53.0%`), `food_beverages` (`37.1%`), and `ground_service` (`20.3%`) have substantial missingness. Document missingness rates in EDA and handle explicitly (indicator column + median/airline-mean imputation in Task 2, never drop rows silently).
-- [x] **Exact duplicates:** `data_loader.py` deduplicates identical `(airline, full_text)` rows (`23,171` → `23,049`) before splitting so duplicates don't leak across train and test.
+- [x] **No rating leakage in Task 1:** `overall_rating` (`1–9` numeric, `'n'` → NaN) and all 7 sub-ratings (`seat_comfort`, `cabin_service`, `food_beverages`, `inflight_entertainment`, `ground_service`, `wifi_connectivity`, `value_for_money`) are **excluded** via `select_task1_dataframe(..., include_target=True)` and verified inside Task 1 `.fit()` methods via `assert_no_task1_leakage(..., allow_target=True)`.
+- [x] **Verified flag & text prefix handling:** `Airline_review.csv` includes an explicit `Verified` boolean (`12,317` verified vs. `10,729` not verified after deduplication), and `data_loader.py` also strips any residual `"Trip Verified |"` / `"Not Verified |"` prefix from `Review` so it cannot act as a spurious TF-IDF token.
+- [x] **Date parsing completeness:** `Review Date` contains ordinal suffixes (`1st`, `2nd`, `3rd`, `11th`); `data_loader.py` strips ordinal suffixes before parsing, achieving `0` missing dates across `23,046` rows (`2002-01-06` to `2023-07-27`).
+- [x] **Vectorizer fit on train only:** `TfidfVectorizer.fit_transform(X_train)` and `.transform(X_val)` / `.transform(X_test)` — never fit on the full dataset.
+- [x] **Missing sub-ratings handling:** In `Airline_review.csv`, `wifi_connectivity` (`74.3%`), `inflight_entertainment` (`53.0%`), `food_beverages` (`37.1%`), and `ground_service` (`20.3%`) have substantial missingness. Documented in EDA and handled explicitly via `MissingIndicator` + median imputation in Task 2 (`analyze_subrating_drivers`).
+- [x] **Exact & review-body duplicates:** `data_loader.py` deduplicates on both `(airline, full_text)` (`23,171` → `23,049`) and `(airline, review_text)` (`23,049` → `23,046`) before splitting so identical review bodies do not cross splits.
 
 ---
 

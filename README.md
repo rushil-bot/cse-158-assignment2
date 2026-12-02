@@ -8,34 +8,34 @@ This repository contains the project scaffold, documentation, and starter boiler
 
 ## 1. Problem Overview & Research Questions
 
-Passengers left thousands of detailed reviews on **[airlinequality.com](https://airlinequality.com)** (now defunct), archived in the Kaggle **[Airline Reviews](https://www.kaggle.com/datasets/juhibhojani/airline-reviews)** dataset (`Airline_review.csv`: **23,171 raw rows / 23,049 deduplicated rows**, **497 airlines**, **2002–2023**). Each review scores airlines across **7 service dimensions** (`seat_comfort`, `cabin_service`, `food_beverages`, `inflight_entertainment`, `ground_service`, `wifi_connectivity`, `value_for_money`) alongside free-text reviews, flight metadata (`airline`, `cabin_type`, `traveller_type`, `route`, `aircraft`, `verified`), an `Overall_Rating` (`1–9`, or `'n'` when missing), and a final binary `Recommended` decision (`yes` / `no`).
+Passengers left thousands of detailed reviews on **[airlinequality.com](https://airlinequality.com)** (now defunct), archived in the Kaggle **[Airline Reviews](https://www.kaggle.com/datasets/juhibhojani/airline-reviews)** dataset (`Airline_review.csv`: **23,171 raw rows / 23,046 deduplicated rows** across `(airline, full_text)` and `(airline, review_text)`, **497 airlines**, **2002–2023**). Each review scores airlines across **7 service dimensions** (`seat_comfort`, `cabin_service`, `food_beverages`, `inflight_entertainment`, `ground_service`, `wifi_connectivity`, `value_for_money`) alongside free-text reviews, flight metadata (`airline`, `cabin_type`, `traveller_type`, `route`, `aircraft`, `verified`), an `Overall_Rating` (`1–9`, or `'n'` when missing), and a final binary `Recommended` decision (`yes` / `no`).
 
 ### Core Predictive Tasks
-We frame two complementary predictive tasks (with strict **zero-leakage** separation):
+We frame two complementary predictive tasks (with strict rating-exclusion separation):
 
-1. **Primary Task — Zero-Leakage Recommendation Prediction (`recommended` $\in \{0, 1\}$, 33.8% positive):**
-   * **Goal:** Predict whether a passenger recommends the airline using **only** information available from their flight context (`airline`, `cabin_type`, `traveller_type`, `route`, `aircraft`, `verified`, `date`) and their **review text** (`Review_Title` + `Review`)—*excluding* `Overall_Rating` and the 7 numeric sub-ratings to avoid label leakage.
-   * **Why it matters:** Tests how well NLP representations (TF-IDF, n-grams, sentiment/aspect lexicons, or pretrained embeddings) + user/item context biases capture true recommendation intent compared to metadata-only or latent-factor baselines.
+1. **Primary Task — Rating-Excluded Retrospective Recommendation Prediction (`recommended` $\in \{0, 1\}$, 33.83% positive):**
+   * **Goal:** Predict whether a passenger recommends the airline using **only** information from their flight context (`airline`, `cabin_type`, `traveller_type`, `verified` used in linear/hybrid metadata models; `route` and `aircraft` retained in the canonical schema for EDA/extensions) and their **review text** (`Review_Title` + `Review`)—*excluding* `Overall_Rating` and the 7 numeric sub-ratings to prevent post-hoc score leakage. (*Note:* Because scikit-learn's `TfidfVectorizer(..., stop_words="english")` removes negation words such as `"not"`, `"no"`, and `"never"`, bag-of-words n-grams have limited negation sensitivity.)
+   * **Why it matters:** Tests how well NLP representations (TF-IDF, n-grams, and domain lexicon counts) + context biases predict recommendation labels compared to metadata-only or latent-factor baselines under both random stratified and chronological temporal splits.
 
 2. **Secondary Task — Sub-Rating Driver & Segment Shift Analysis (and `overall_rating` Regression):**
-   * **Goal:** Quantify how much each of the **7 service sub-ratings** (`seat_comfort`, `cabin_service`, `food_beverages`, `inflight_entertainment`, `ground_service`, `wifi_connectivity`, `value_for_money`) drives `recommended` and `overall_rating`—and how those weights shift across **Cabin Type** (`Economy Class` vs. `Business Class` / `First Class` / `Premium Economy`) and **Traveller Type** (`Business` vs. `Solo Leisure` / `Couple Leisure` / `Family Leisure`), plus whether **text residuals** capture pain points (e.g., delays, lost baggage, hidden fees) missed by numeric sub-ratings.
-   * **Why it matters:** Gives clear, actionable interpretability and "above-and-beyond" error analysis for a **5/5** rubric score.
+   * **Goal:** Regress `overall_rating` (1–9, clipped to `[1, 9]`) from text via `TfidfRatingRegressor`, and quantify how each of the **7 service sub-ratings** (`seat_comfort`, `cabin_service`, `food_beverages`, `inflight_entertainment`, `ground_service`, `wifi_connectivity`, `value_for_money`) is *associated* with `recommended`—and how those associations shift across **Cabin Type** (`Economy Class` vs. `Business Class` / `First Class` / `Premium Economy`) and **Traveller Type** (`Business` vs. `Solo Leisure` / `Couple Leisure` / `Family Leisure`), plus whether **text residuals** capture pain points (e.g., delays, lost baggage, hidden fees) missed by numeric sub-ratings.
+   * **Why it matters:** Provides clear observational interpretability and diagnostic error analysis (distinct from causal effects).
 
 ---
 
 ## 2. Dataset Setup (`juhibhojani/airline-reviews`)
 
 * **Canonical Dataset URL:** [https://www.kaggle.com/datasets/juhibhojani/airline-reviews](https://www.kaggle.com/datasets/juhibhojani/airline-reviews)
-* **Archive / File:** `airlinereviews.zip` → `Airline_review.csv` (`23,171` raw rows, `20` columns; `23,049` rows after deduplication across `497` airlines, `2002-01-06` to `2023-07-27`).
+* **Archive / File:** `airlinereviews.zip` → `Airline_review.csv` (`23,171` raw rows, `20` columns; `23,046` deduplicated rows across `497` airlines, `2002-01-06` to `2023-07-27`).
 
-> **Team Prerequisite (Every Member):** Raw data files (`dataset/*.csv`, `dataset/*.zip`) are excluded by `.gitignore`, so **each team member must download the dataset locally** before working on any issue so everyone evaluates on the exact same splits.
+> **Team Prerequisite (Every Member):** Raw data files (`Airline_review.csv`, `dataset/*.csv`, `dataset/*.zip`) are excluded by `.gitignore`, so **each team member must download the dataset locally** before working on any issue so everyone evaluates on the exact same splits.
 
 ### Step-by-Step Download Instructions
 1. **Download from Kaggle:**
    - **Option A (Kaggle Web UI — easiest):**
      1. Visit [https://www.kaggle.com/datasets/juhibhojani/airline-reviews](https://www.kaggle.com/datasets/juhibhojani/airline-reviews).
      2. Click **Download** to get `airlinereviews.zip` (or `archive.zip`).
-     3. Place the `.zip` (or unzip `Airline_review.csv`) directly inside `assignment2/dataset/`. *(Note: `find_dataset_csv()` in `src/data_loader.py` reads either `*.csv` or a single-CSV `*.zip` automatically, though unzipping `Airline_review.csv` into `dataset/` is fastest.)*
+     3. Place `Airline_review.csv` (or the `.zip`) inside `dataset/` or at the repository root (`find_dataset_csv()` checks `dataset/` first and falls back to `./Airline_review.csv`).
    - **Option B (Kaggle CLI):**
      ```bash
      kaggle datasets download -d juhibhojani/airline-reviews -p dataset --unzip
@@ -44,21 +44,21 @@ We frame two complementary predictive tasks (with strict **zero-leakage** separa
    ```bash
    python scripts/run_smoke_test.py
    ```
-   Confirm the output begins with `[Data] Found real dataset: ... Airline_review.csv` (and **not** `Using synthetic airline reviews`), with `Rows: 23049 | Positive rate (recommended=1): 0.338`.
+   Confirm the output begins with `[Data] Found real dataset: ... Airline_review.csv` (and **not** `Using synthetic airline reviews`), with `Rows: 23046 | Positive rate (recommended=1): 0.338`.
 
 ### Canonical Schema & Observed Column Mapping (`Airline_review.csv`)
 `src/data_loader.py` maps the 20 raw columns from `Airline_review.csv` into standardized names:
 
 | Standard Column | Raw Column in `Airline_review.csv` | Type / Notes | Role |
 |---|---|---|---|
-| `airline` | `Airline Name` | Categorical (`497` unique) | Item / Provider |
-| `review_title` | `Review_Title` | Text | Input feature |
-| `review_text` | `Review` | Text | Input feature |
-| `verified` | `Verified` | `verified` (12,319) / `not_verified` (10,730) | Context feature |
-| `traveller_type` | `Type Of Traveller` | Categorical (5 buckets incl. `Unknown`) | Segment / Context |
-| `cabin_type` | `Seat Type` | Categorical (5 buckets incl. `Unknown`) | Segment / Context |
-| `route` | `Route` | Categorical | Item / Route context |
-| `aircraft` | `Aircraft` | Categorical | Context |
+| `airline` | `Airline Name` | Categorical (`497` unique) | Item / Provider (Task 1 metadata) |
+| `review_title` | `Review_Title` | Text | Input feature (Task 1) |
+| `review_text` | `Review` | Text | Input feature (Task 1) |
+| `verified` | `Verified` | `verified` (12,317) / `not_verified` (10,729) | Context feature (Task 1 metadata) |
+| `traveller_type` | `Type Of Traveller` | Categorical (5 buckets incl. `Unknown`) | Segment / Context (Task 1 metadata) |
+| `cabin_type` | `Seat Type` | Categorical (5 buckets incl. `Unknown`) | Segment / Context (Task 1 metadata) |
+| `route` | `Route` | Categorical (`13,327` unique) | Schema / EDA (excluded from default `cat_cols`) |
+| `aircraft` | `Aircraft` | Categorical (`1,024` unique) | Schema / EDA (excluded from default `cat_cols`) |
 | `date_parsed` / `year` | `Review Date` | Parsed Date (`2002-01-06` to `2023-07-27`, 0 NaT) | Temporal split & drift |
 | `seat_comfort` | `Seat Comfort` | Numeric 1–5 (`17.5%` missing) | Sub-rating (Task 2 only!) |
 | `cabin_service` | `Cabin Staff Service` | Numeric 1–5 (`18.0%` missing) | Sub-rating (Task 2 only!) |
@@ -67,8 +67,8 @@ We frame two complementary predictive tasks (with strict **zero-leakage** separa
 | `ground_service` | `Ground Service` | Numeric 1–5 (`20.3%` missing) | Sub-rating (Task 2 only!) |
 | `wifi_connectivity` | `Wifi & Connectivity` | Numeric 1–5 (`74.3%` missing) | Sub-rating (Task 2 only!) |
 | `value_for_money` | `Value For Money` | Numeric 1–5 (`4.2%` missing) | Sub-rating (Task 2 only!) |
-| `overall_rating` | `Overall_Rating` | Numeric `1–9` (`22,301` valid, `748` `'n'` → NaN) | Target (Task 2) / Leak in Task 1 |
-| `recommended` | `Recommended` | Binary (`yes`→`1`: 7,799; `no`→`0`: 15,250) | **Primary Target (Task 1)** |
+| `overall_rating` | `Overall_Rating` | Numeric `1–9` (`22,298` valid, `748` `'n'` → NaN) | Target (Task 2) / Leak in Task 1 |
+| `recommended` | `Recommended` | Binary (`yes`→`1`: 7,797; `no`→`0`: 15,249) | **Primary Target (Task 1)** |
 
 *(Raw columns `Unnamed: 0` and `Date Flown` are omitted from canonical model features; `Review Date` is used for `date_parsed` because it has 0 missing values, whereas `Date Flown` has 3,754 missing values.)*
 
@@ -106,22 +106,26 @@ Per the Assignment 2 spec, even if you experiment with external models (e.g., Di
 assignment2/
 ├── README.md                  # You are here: full project guide & issue backlog
 ├── PROJECT_SPEC.md            # Detailed Assignment 2 rubric, math, verification, & related work notes
-├── requirements.txt           # Python dependencies
+├── requirements.txt           # Minimum Python dependencies (scikit-learn>=1.4 for root_mean_squared_error)
+├── requirements-lock.txt      # Exact pinned environment lockfile from .venv
 ├── .gitignore
-├── dataset/                   # Put downloaded Skytrax CSV(s) here
+├── dataset/                   # Put downloaded Skytrax CSV(s) here (or Airline_review.csv at repo root)
 ├── notebooks/
-│   └── workbook.ipynb         # Master notebook (5 required sections) -> export to submission/workbook.html
+│   ├── workbook.original_backup.ipynb  # Preserved original team notebook backup
+│   └── workbook.ipynb                  # Master notebook (5 required sections) -> export to submission/workbook.html
 ├── src/
 │   ├── __init__.py
-│   ├── data_loader.py         # CSV auto-discovery, schema normalization, synthetic smoke data, leakage-safe splits
+│   ├── data_loader.py         # CSV auto-discovery, schema normalization, masking, leakage guards, splits
 │   ├── baselines.py           # Majority, airline-rate, metadata-bias, and TF-IDF + Logistic/Ridge baselines
 │   ├── models.py              # Hybrid model, airline-segment latent factor model, sub-rating driver analysis
-│   └── evaluate.py            # Metrics, segment-level breakdown, coefficient interpretability, matplotlib plots
+│   └── evaluate.py            # Metrics (incl. ECE/Brier), bootstrap CIs, calibration, subgroup checks, plots
 ├── scripts/
 │   ├── run_smoke_test.py      # Quick end-to-end check on synthetic data (or real CSV if present)
+│   ├── run_full_experiments.py # Reproducible suite exporting models/*.csv, models/*.json, and figures/*.png
+│   ├── build_notebook.py      # Rebuilds notebooks/workbook.ipynb deterministically
 │   └── verify_submission.py   # Validates submission/workbook.html & submission/video_url.txt per Gradescope checks
-├── figures/                   # Saved PNG charts for notebook & presentation slides
-├── models/                    # Saved metrics JSON / trained artifacts
+├── figures/                   # Saved PNG charts for notebook & presentation slides (14 figures)
+├── models/                    # Saved metrics CSVs and experiment_summary.json
 ├── presentation/              # Slide deck, speaker notes, ~20-minute video outline
 └── submission/                # Final deliverables: workbook.html & video_url.txt
 ```
@@ -131,7 +135,7 @@ assignment2/
 ## 5. How to Set Up & Run
 
 ### 1. Environment Setup
-From the `assignment2/` directory:
+From the repository root:
 ```bash
 # Optional: create and activate a virtual environment
 python -m venv .venv
@@ -141,22 +145,22 @@ python -m venv .venv
 # source .venv/bin/activate
 
 pip install -r requirements.txt
+# Or for exact reproducibility with the audited environment:
+# pip install -r requirements-lock.txt
 ```
-*(Note: If you only want to run the core `src/` scripts right away, `numpy`, `pandas`, `scipy`, `scikit-learn`, `matplotlib`, and `requests` are sufficient. Install `jupyter` and `nbconvert` when exporting `workbook.html`.)*
+*(Note: `scikit-learn>=1.4` is required for `root_mean_squared_error` in `src/evaluate.py`.)*
 
-### 2. Run the Boilerplate Smoke Test (No Dataset Needed Yet)
-Verify the pipeline works before even downloading Kaggle data:
+### 2. Run the Smoke Test & Full Experiment Suite
 ```bash
 python scripts/run_smoke_test.py
+python scripts/run_full_experiments.py
 ```
-If `dataset/` is empty, it automatically generates synthetic airline reviews and runs the full data-split → baseline → hybrid → evaluation pipeline. Once you drop `Airline_review.csv` (or its `.zip`) into `dataset/`, `run_smoke_test.py` will automatically detect and run on your real dataset!
+If no CSV is present, `run_smoke_test.py` falls back to synthetic reviews; when `Airline_review.csv` is in `dataset/` or the repo root, both scripts run on the full `23,046`-row dataset. `run_full_experiments.py` exports all CSV/JSON tables to `models/` and all charts to `figures/`.
 
-### 3. Run & Export the Master Notebook
+### 3. Rebuild, Execute & Export the Master Notebook
 ```bash
-jupyter notebook notebooks/workbook.ipynb
-```
-When ready to submit, export the executed notebook cleanly to `submission/workbook.html`:
-```bash
+python scripts/build_notebook.py
+jupyter nbconvert --to notebook --execute --inplace notebooks/workbook.ipynb --ExecutePreprocessor.timeout=600
 jupyter nbconvert --to html notebooks/workbook.ipynb --output-dir submission --output workbook
 ```
 
@@ -226,11 +230,11 @@ Copy or tell your coding agent in this repo to turn these into GitHub Issues for
 
 ### Milestone 1 (Day 1 Morning): Canonical Data Spec & EDA
 *(Prerequisite before starting issues: every teammate clones the repo, installs `requirements.txt`, and downloads `juhibhojani/airline-reviews` into `dataset/` per Section 2.)*
-* **Issue #1 — Dataset Audit & Canonical Split Locking (`src/data_loader.py`)** *(1–2 owners)*
-  * Verify `load_airline_reviews_dataset()` on `dataset/Airline_review.csv` (`23,171` raw / `23,049` deduplicated rows, `0` missing `date_parsed` values, `Overall_Rating` `'n'` → `NaN`).
-  * Lock down canonical `stratified` (`14,981` / `3,458` / `4,610`) and `temporal` (`14,982` / `3,457` / `4,610`) splits in `make_splits()` (zero cross-split duplicate leakage and strict exclusion of `overall_rating` + `SUBRATING_COLS` from Task 1) so all downstream stories evaluate on identical splits.
-* **Issue #2 — Exploratory Data Analysis & Visuals (`notebooks/workbook.ipynb`, `figures/`)**
-  * Generate summary tables & plots: recommendation rate by airline (top/bottom 15 among airlines with $\ge 30$ reviews), by `cabin_type`, by `traveller_type`, review length distributions, sub-rating missingness (`wifi_connectivity` 74.3%, `inflight_entertainment` 53.0%, etc.), and year-over-year recommendation drift (`2002–2023`, noting the drop from 33.8% overall to 23.9% in the newest temporal test split).
+* **Issue #1 — Dataset Audit & Canonical Split Locking (`src/data_loader.py`)** *(Completed)*
+  * Verified `load_airline_reviews_dataset()` on `Airline_review.csv` (`23,171` raw / `23,046` deduplicated rows across `(airline, full_text)` and `(airline, review_text)`, `0` missing `date_parsed` values, `Overall_Rating` `'n'` → `NaN`).
+  * Locked down canonical `stratified` (`14,979` / `3,457` / `4,610`, `33.83%`–`33.84%` pos) and `temporal` (`14,980` [`38.77%` pos] / `3,457` [`25.77%` pos] / `4,609` [`23.84%` pos]) splits in `make_splits()` (zero exact `review_text` cross-split overlap and stripped Task 1 DataFrames via `select_task1_dataframe(..., include_target=True)`).
+* **Issue #2 — Exploratory Data Analysis & Visuals (`notebooks/workbook.ipynb`, `figures/`)** *(Completed)*
+  * Generated summary tables & plots: recommendation rate by airline (top/bottom 15 among airlines with $\ge 30$ reviews), by `cabin_type`, by `traveller_type`, review length distributions, sub-rating missingness (`wifi_connectivity` 74.3%, `inflight_entertainment` 53.0%, etc.), and year-over-year recommendation drift (`2002–2023`, noting the drop from `33.83%` overall to `23.84%` in the newest temporal test split).
 
 ### Milestone 2 (Day 1 Afternoon – Day 2): Modeling & Baselines
 * **Issue #3 — CSE 158/258 Baselines (`src/baselines.py`)**
